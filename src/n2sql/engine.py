@@ -524,7 +524,7 @@ class N2SQL:
                 elif bounds.offset:
                     # 已跳过前页；此结果不能代表未分页的全集。
                     completeness = "unknown"
-                elif len(data.rows) < bounds.sql_limit:
+                elif data.exhausted is not False and len(data.rows) < bounds.sql_limit:
                     completeness = "complete"
             return QueryResult(
                 status,

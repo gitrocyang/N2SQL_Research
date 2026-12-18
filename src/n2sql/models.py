@@ -158,6 +158,8 @@ class ExecutionData:
     rows: tuple[tuple[Any, ...], ...]
     types: tuple[str, ...] = ()
     truncated: bool = False
+    # False 表示宿主未能证明读取到游标末尾；None 沿用既有执行器契约。
+    exhausted: bool | None = None
 
 
 @dataclass(frozen=True)

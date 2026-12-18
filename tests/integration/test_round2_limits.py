@@ -130,3 +130,19 @@ async def test_chinese_top_two_not_confused_with_model_limit():
     assert unbounded.row_count == 4 and unbounded.truncated
     assert unbounded.plan.row_limit is not None and unbounded.plan.row_limit.requested is None
     db.close()
+
+
+@pytest.mark.asyncio
+async def test_executor_cannot_prove_end_of_cursor_below_visible_limit():
+    db, cat, ctx, execute, authorize, model, _ = fixture(5)
+
+    async def unread_cursor(plan, context):
+        rows = await execute(plan, context)
+        return replace(rows, rows=rows.rows[:1], exhausted=False)
+
+    request = QueryRequest("全部订单", ctx)
+    engine = N2SQL(cat, llm=model, executor=unread_cursor, authorization=authorize, max_rows=4)
+    answer = await engine.query(request)
+    assert answer.row_count == 1 and answer.completeness == "unknown" and not answer.complete
+    assert not answer.truncated  # 未确认游标到底，不等于已经观测到被截断。
+    db.close()
