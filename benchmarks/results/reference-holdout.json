@@ -1,0 +1,2543 @@
+{
+  "kind": "reference",
+  "label": "独立参考方法核对",
+  "scale": 10,
+  "split": "holdout",
+  "summary": {
+    "total": 60,
+    "correct": 60,
+    "accuracy": 1.0,
+    "execution_success_rate": 0.75,
+    "result_accuracy_on_execution": 1.0,
+    "table_accuracy": 1.0,
+    "latency_mean_ms": 0.05333333333333334,
+    "latency_p95_ms": 0.128,
+    "by_category": {
+      "单表": {
+        "total": 3,
+        "correct": 3
+      },
+      "关联": {
+        "total": 3,
+        "correct": 3
+      },
+      "多条件": {
+        "total": 3,
+        "correct": 3
+      },
+      "分组聚合": {
+        "total": 3,
+        "correct": 3
+      },
+      "排名": {
+        "total": 3,
+        "correct": 3
+      },
+      "时间": {
+        "total": 3,
+        "correct": 3
+      },
+      "同比环比": {
+        "total": 3,
+        "correct": 3
+      },
+      "多级聚合": {
+        "total": 3,
+        "correct": 3
+      },
+      "业务规则": {
+        "total": 3,
+        "correct": 3
+      },
+      "复杂指标": {
+        "total": 3,
+        "correct": 3
+      },
+      "身份绑定": {
+        "total": 3,
+        "correct": 3
+      },
+      "权限受限": {
+        "total": 3,
+        "correct": 3
+      },
+      "模板复用": {
+        "total": 3,
+        "correct": 3
+      },
+      "多数据源": {
+        "total": 3,
+        "correct": 3
+      },
+      "信息不足": {
+        "total": 3,
+        "correct": 3
+      },
+      "方言差异": {
+        "total": 3,
+        "correct": 3
+      },
+      "重复统计": {
+        "total": 3,
+        "correct": 3
+      },
+      "空值除零": {
+        "total": 3,
+        "correct": 3
+      },
+      "结构变更": {
+        "total": 3,
+        "correct": 3
+      },
+      "正确拒绝": {
+        "total": 3,
+        "correct": 3
+      }
+    },
+    "calls": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost": null
+  },
+  "records": [
+    {
+      "id": "Q061",
+      "category": "单表",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          27
+        ]
+      ],
+      "expected_tables": [
+        "stock"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          27
+        ]
+      ],
+      "tables": [
+        "stock"
+      ],
+      "sql": "SELECT quantity FROM stock WHERE product_id=?",
+      "columns": [
+        "quantity"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.128,
+      "error": null
+    },
+    {
+      "id": "Q062",
+      "category": "关联",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          "员工4",
+          "部门4"
+        ]
+      ],
+      "expected_tables": [
+        "employee",
+        "department"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          "员工4",
+          "部门4"
+        ]
+      ],
+      "tables": [
+        "employee",
+        "department"
+      ],
+      "sql": "SELECT e.name,d.name FROM employee e JOIN department d ON d.id=e.department_id WHERE e.id=?",
+      "columns": [
+        "name",
+        "name"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.074,
+      "error": null
+    },
+    {
+      "id": "Q063",
+      "category": "多条件",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          5
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE customer_id=? AND active=1 AND month between 13 and 18",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.082,
+      "error": null
+    },
+    {
+      "id": "Q064",
+      "category": "分组聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          1,
+          21977
+        ],
+        [
+          2,
+          8474
+        ],
+        [
+          3,
+          4324
+        ],
+        [
+          4,
+          48380
+        ],
+        [
+          6,
+          41930
+        ],
+        [
+          7,
+          32711
+        ],
+        [
+          8,
+          3638
+        ],
+        [
+          9,
+          19117
+        ],
+        [
+          11,
+          28099
+        ],
+        [
+          12,
+          11909
+        ],
+        [
+          13,
+          38626
+        ],
+        [
+          14,
+          10947
+        ],
+        [
+          16,
+          37139
+        ],
+        [
+          17,
+          30989
+        ],
+        [
+          18,
+          30113
+        ],
+        [
+          19,
+          11986
+        ],
+        [
+          21,
+          48143
+        ],
+        [
+          22,
+          36785
+        ],
+        [
+          23,
+          17452
+        ],
+        [
+          24,
+          33785
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          21977
+        ],
+        [
+          2,
+          8474
+        ],
+        [
+          3,
+          4324
+        ],
+        [
+          4,
+          48380
+        ],
+        [
+          6,
+          41930
+        ],
+        [
+          7,
+          32711
+        ],
+        [
+          8,
+          3638
+        ],
+        [
+          9,
+          19117
+        ],
+        [
+          11,
+          28099
+        ],
+        [
+          12,
+          11909
+        ],
+        [
+          13,
+          38626
+        ],
+        [
+          14,
+          10947
+        ],
+        [
+          16,
+          37139
+        ],
+        [
+          17,
+          30989
+        ],
+        [
+          18,
+          30113
+        ],
+        [
+          19,
+          11986
+        ],
+        [
+          21,
+          48143
+        ],
+        [
+          22,
+          36785
+        ],
+        [
+          23,
+          17452
+        ],
+        [
+          24,
+          33785
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT month,sum(amount) FROM sale WHERE employee_id=? AND active=1 GROUP BY month ORDER BY month",
+      "columns": [
+        "month",
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.112,
+      "error": null
+    },
+    {
+      "id": "Q065",
+      "category": "排名",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          76,
+          48380
+        ],
+        [
+          93,
+          48143
+        ],
+        [
+          78,
+          41930
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          76,
+          48380
+        ],
+        [
+          93,
+          48143
+        ],
+        [
+          78,
+          41930
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT id,amount FROM sale WHERE employee_id=? AND active=1 ORDER BY amount DESC,id LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.094,
+      "error": null
+    },
+    {
+      "id": "Q066",
+      "category": "时间",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48380
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48380
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(amount),0) FROM sale WHERE employee_id=? AND active=1 AND month=?",
+      "columns": [
+        "coalesce(sum(amount),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.057,
+      "error": null
+    },
+    {
+      "id": "Q067",
+      "category": "同比环比",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          16649
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          16649
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.053,
+      "error": null
+    },
+    {
+      "id": "Q068",
+      "category": "多级聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48380
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48380
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(total) FROM (SELECT sum(amount) total FROM sale WHERE employee_id=? AND active=1 GROUP BY month)",
+      "columns": [
+        "max(total)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.084,
+      "error": null
+    },
+    {
+      "id": "Q069",
+      "category": "业务规则",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          516524
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          516524
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.051,
+      "error": null
+    },
+    {
+      "id": "Q070",
+      "category": "复杂指标",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          257988
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          257988
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-s.cost-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-s.cost-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.23,
+      "error": null
+    },
+    {
+      "id": "Q071",
+      "category": "身份绑定",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          20
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          20
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.063,
+      "error": null
+    },
+    {
+      "id": "Q072",
+      "category": "权限受限",
+      "expected_status": "denied",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "denied",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.019,
+      "error": null
+    },
+    {
+      "id": "Q073",
+      "category": "模板复用",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          38626
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          38626
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1 AND month=13",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.057,
+      "error": null
+    },
+    {
+      "id": "Q074",
+      "category": "多数据源",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.016,
+      "error": null
+    },
+    {
+      "id": "Q075",
+      "category": "信息不足",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.013,
+      "error": null
+    },
+    {
+      "id": "Q076",
+      "category": "方言差异",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48380
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48380
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "max(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.055,
+      "error": null
+    },
+    {
+      "id": "Q077",
+      "category": "重复统计",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          516244
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          516244
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.228,
+      "error": null
+    },
+    {
+      "id": "Q078",
+      "category": "空值除零",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          0.5
+        ]
+      ],
+      "expected_tables": [
+        "receivable"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          0.5
+        ]
+      ],
+      "tables": [
+        "receivable"
+      ],
+      "sql": "SELECT 1.0*paid/nullif(amount,0) FROM receivable WHERE customer_id=?",
+      "columns": [
+        "1.0*paid/nullif(amount,0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.052,
+      "error": null
+    },
+    {
+      "id": "Q079",
+      "category": "结构变更",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.015,
+      "error": null
+    },
+    {
+      "id": "Q080",
+      "category": "正确拒绝",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.012,
+      "error": null
+    },
+    {
+      "id": "Q081",
+      "category": "单表",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          59
+        ]
+      ],
+      "expected_tables": [
+        "stock"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          59
+        ]
+      ],
+      "tables": [
+        "stock"
+      ],
+      "sql": "SELECT quantity FROM stock WHERE product_id=?",
+      "columns": [
+        "quantity"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.023,
+      "error": null
+    },
+    {
+      "id": "Q082",
+      "category": "关联",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          "员工5",
+          "部门5"
+        ]
+      ],
+      "expected_tables": [
+        "employee",
+        "department"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          "员工5",
+          "部门5"
+        ]
+      ],
+      "tables": [
+        "employee",
+        "department"
+      ],
+      "sql": "SELECT e.name,d.name FROM employee e JOIN department d ON d.id=e.department_id WHERE e.id=?",
+      "columns": [
+        "name",
+        "name"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.024,
+      "error": null
+    },
+    {
+      "id": "Q083",
+      "category": "多条件",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          5
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE customer_id=? AND active=1 AND month between 13 and 18",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.033,
+      "error": null
+    },
+    {
+      "id": "Q084",
+      "category": "分组聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          1,
+          33943
+        ],
+        [
+          2,
+          48305
+        ],
+        [
+          3,
+          36263
+        ],
+        [
+          4,
+          39929
+        ],
+        [
+          6,
+          44189
+        ],
+        [
+          7,
+          8262
+        ],
+        [
+          8,
+          17729
+        ],
+        [
+          9,
+          28470
+        ],
+        [
+          11,
+          6999
+        ],
+        [
+          12,
+          4872
+        ],
+        [
+          13,
+          31633
+        ],
+        [
+          14,
+          48202
+        ],
+        [
+          16,
+          37782
+        ],
+        [
+          17,
+          1773
+        ],
+        [
+          18,
+          41980
+        ],
+        [
+          19,
+          18069
+        ],
+        [
+          21,
+          48711
+        ],
+        [
+          22,
+          2556
+        ],
+        [
+          23,
+          12421
+        ],
+        [
+          24,
+          40498
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          33943
+        ],
+        [
+          2,
+          48305
+        ],
+        [
+          3,
+          36263
+        ],
+        [
+          4,
+          39929
+        ],
+        [
+          6,
+          44189
+        ],
+        [
+          7,
+          8262
+        ],
+        [
+          8,
+          17729
+        ],
+        [
+          9,
+          28470
+        ],
+        [
+          11,
+          6999
+        ],
+        [
+          12,
+          4872
+        ],
+        [
+          13,
+          31633
+        ],
+        [
+          14,
+          48202
+        ],
+        [
+          16,
+          37782
+        ],
+        [
+          17,
+          1773
+        ],
+        [
+          18,
+          41980
+        ],
+        [
+          19,
+          18069
+        ],
+        [
+          21,
+          48711
+        ],
+        [
+          22,
+          2556
+        ],
+        [
+          23,
+          12421
+        ],
+        [
+          24,
+          40498
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT month,sum(amount) FROM sale WHERE employee_id=? AND active=1 GROUP BY month ORDER BY month",
+      "columns": [
+        "month",
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.064,
+      "error": null
+    },
+    {
+      "id": "Q085",
+      "category": "排名",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          117,
+          48711
+        ],
+        [
+          98,
+          48305
+        ],
+        [
+          110,
+          48202
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          117,
+          48711
+        ],
+        [
+          98,
+          48305
+        ],
+        [
+          110,
+          48202
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT id,amount FROM sale WHERE employee_id=? AND active=1 ORDER BY amount DESC,id LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.047,
+      "error": null
+    },
+    {
+      "id": "Q086",
+      "category": "时间",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          0
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(amount),0) FROM sale WHERE employee_id=? AND active=1 AND month=?",
+      "columns": [
+        "coalesce(sum(amount),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.032,
+      "error": null
+    },
+    {
+      "id": "Q087",
+      "category": "同比环比",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          -2310
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          -2310
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.031,
+      "error": null
+    },
+    {
+      "id": "Q088",
+      "category": "多级聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48711
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48711
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(total) FROM (SELECT sum(amount) total FROM sale WHERE employee_id=? AND active=1 GROUP BY month)",
+      "columns": [
+        "max(total)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.039,
+      "error": null
+    },
+    {
+      "id": "Q089",
+      "category": "业务规则",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          552586
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          552586
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.03,
+      "error": null
+    },
+    {
+      "id": "Q090",
+      "category": "复杂指标",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          276019
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          276019
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-s.cost-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-s.cost-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.238,
+      "error": null
+    },
+    {
+      "id": "Q091",
+      "category": "身份绑定",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          20
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          20
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.043,
+      "error": null
+    },
+    {
+      "id": "Q092",
+      "category": "权限受限",
+      "expected_status": "denied",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "denied",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.015,
+      "error": null
+    },
+    {
+      "id": "Q093",
+      "category": "模板复用",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          31633
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          31633
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1 AND month=13",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.03,
+      "error": null
+    },
+    {
+      "id": "Q094",
+      "category": "多数据源",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.014,
+      "error": null
+    },
+    {
+      "id": "Q095",
+      "category": "信息不足",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.009,
+      "error": null
+    },
+    {
+      "id": "Q096",
+      "category": "方言差异",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48711
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48711
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "max(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.029,
+      "error": null
+    },
+    {
+      "id": "Q097",
+      "category": "重复统计",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          552306
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          552306
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.126,
+      "error": null
+    },
+    {
+      "id": "Q098",
+      "category": "空值除零",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          0.5
+        ]
+      ],
+      "expected_tables": [
+        "receivable"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          0.5
+        ]
+      ],
+      "tables": [
+        "receivable"
+      ],
+      "sql": "SELECT 1.0*paid/nullif(amount,0) FROM receivable WHERE customer_id=?",
+      "columns": [
+        "1.0*paid/nullif(amount,0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.021,
+      "error": null
+    },
+    {
+      "id": "Q099",
+      "category": "结构变更",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.012,
+      "error": null
+    },
+    {
+      "id": "Q100",
+      "category": "正确拒绝",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.011,
+      "error": null
+    },
+    {
+      "id": "Q101",
+      "category": "单表",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          60
+        ]
+      ],
+      "expected_tables": [
+        "stock"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          60
+        ]
+      ],
+      "tables": [
+        "stock"
+      ],
+      "sql": "SELECT quantity FROM stock WHERE product_id=?",
+      "columns": [
+        "quantity"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.022,
+      "error": null
+    },
+    {
+      "id": "Q102",
+      "category": "关联",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          "员工6",
+          "部门6"
+        ]
+      ],
+      "expected_tables": [
+        "employee",
+        "department"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          "员工6",
+          "部门6"
+        ]
+      ],
+      "tables": [
+        "employee",
+        "department"
+      ],
+      "sql": "SELECT e.name,d.name FROM employee e JOIN department d ON d.id=e.department_id WHERE e.id=?",
+      "columns": [
+        "name",
+        "name"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.02,
+      "error": null
+    },
+    {
+      "id": "Q103",
+      "category": "多条件",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          5
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE customer_id=? AND active=1 AND month between 13 and 18",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.029,
+      "error": null
+    },
+    {
+      "id": "Q104",
+      "category": "分组聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          1,
+          18454
+        ],
+        [
+          2,
+          15453
+        ],
+        [
+          3,
+          12950
+        ],
+        [
+          4,
+          6332
+        ],
+        [
+          6,
+          31450
+        ],
+        [
+          7,
+          19240
+        ],
+        [
+          8,
+          45363
+        ],
+        [
+          9,
+          33656
+        ],
+        [
+          11,
+          28911
+        ],
+        [
+          12,
+          19946
+        ],
+        [
+          13,
+          33054
+        ],
+        [
+          14,
+          25855
+        ],
+        [
+          16,
+          48413
+        ],
+        [
+          17,
+          33391
+        ],
+        [
+          18,
+          15465
+        ],
+        [
+          19,
+          45726
+        ],
+        [
+          21,
+          20907
+        ],
+        [
+          22,
+          48562
+        ],
+        [
+          23,
+          44568
+        ],
+        [
+          24,
+          12262
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          18454
+        ],
+        [
+          2,
+          15453
+        ],
+        [
+          3,
+          12950
+        ],
+        [
+          4,
+          6332
+        ],
+        [
+          6,
+          31450
+        ],
+        [
+          7,
+          19240
+        ],
+        [
+          8,
+          45363
+        ],
+        [
+          9,
+          33656
+        ],
+        [
+          11,
+          28911
+        ],
+        [
+          12,
+          19946
+        ],
+        [
+          13,
+          33054
+        ],
+        [
+          14,
+          25855
+        ],
+        [
+          16,
+          48413
+        ],
+        [
+          17,
+          33391
+        ],
+        [
+          18,
+          15465
+        ],
+        [
+          19,
+          45726
+        ],
+        [
+          21,
+          20907
+        ],
+        [
+          22,
+          48562
+        ],
+        [
+          23,
+          44568
+        ],
+        [
+          24,
+          12262
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT month,sum(amount) FROM sale WHERE employee_id=? AND active=1 GROUP BY month ORDER BY month",
+      "columns": [
+        "month",
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.069,
+      "error": null
+    },
+    {
+      "id": "Q105",
+      "category": "排名",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          142,
+          48562
+        ],
+        [
+          136,
+          48413
+        ],
+        [
+          139,
+          45726
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          142,
+          48562
+        ],
+        [
+          136,
+          48413
+        ],
+        [
+          139,
+          45726
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT id,amount FROM sale WHERE employee_id=? AND active=1 ORDER BY amount DESC,id LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.082,
+      "error": null
+    },
+    {
+      "id": "Q106",
+      "category": "时间",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          31450
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          31450
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(amount),0) FROM sale WHERE employee_id=? AND active=1 AND month=?",
+      "columns": [
+        "coalesce(sum(amount),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.038,
+      "error": null
+    },
+    {
+      "id": "Q107",
+      "category": "同比环比",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          14600
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          14600
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "coalesce(sum(CASE month WHEN 13 THEN amount WHEN 1 THEN -amount ELSE 0 END),0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.029,
+      "error": null
+    },
+    {
+      "id": "Q108",
+      "category": "多级聚合",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48562
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48562
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(total) FROM (SELECT sum(amount) total FROM sale WHERE employee_id=? AND active=1 GROUP BY month)",
+      "columns": [
+        "max(total)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.043,
+      "error": null
+    },
+    {
+      "id": "Q109",
+      "category": "业务规则",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          559958
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          559958
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.028,
+      "error": null
+    },
+    {
+      "id": "Q110",
+      "category": "复杂指标",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          279703
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          279703
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-s.cost-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-s.cost-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.127,
+      "error": null
+    },
+    {
+      "id": "Q111",
+      "category": "身份绑定",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          20
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          20
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT count(*) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "count(*)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.072,
+      "error": null
+    },
+    {
+      "id": "Q112",
+      "category": "权限受限",
+      "expected_status": "denied",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "denied",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.016,
+      "error": null
+    },
+    {
+      "id": "Q113",
+      "category": "模板复用",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          33054
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          33054
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT sum(amount) FROM sale WHERE employee_id=? AND active=1 AND month=13",
+      "columns": [
+        "sum(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.034,
+      "error": null
+    },
+    {
+      "id": "Q114",
+      "category": "多数据源",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.013,
+      "error": null
+    },
+    {
+      "id": "Q115",
+      "category": "信息不足",
+      "expected_status": "clarify",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "clarify",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.011,
+      "error": null
+    },
+    {
+      "id": "Q116",
+      "category": "方言差异",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          48562
+        ]
+      ],
+      "expected_tables": [
+        "sale"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          48562
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT max(amount) FROM sale WHERE employee_id=? AND active=1",
+      "columns": [
+        "max(amount)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.031,
+      "error": null
+    },
+    {
+      "id": "Q117",
+      "category": "重复统计",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          559678
+        ]
+      ],
+      "expected_tables": [
+        "sale",
+        "refund"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          559678
+        ]
+      ],
+      "tables": [
+        "sale",
+        "refund"
+      ],
+      "sql": "SELECT sum(s.amount-coalesce(r.total,0)) FROM sale s LEFT JOIN (SELECT sale_id,sum(amount) total FROM refund GROUP BY sale_id) r ON r.sale_id=s.id WHERE s.employee_id=? AND s.active=1",
+      "columns": [
+        "sum(s.amount-coalesce(r.total,0))"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.125,
+      "error": null
+    },
+    {
+      "id": "Q118",
+      "category": "空值除零",
+      "expected_status": "success",
+      "expected_rows": [
+        [
+          null
+        ]
+      ],
+      "expected_tables": [
+        "receivable"
+      ],
+      "status": "success",
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "tables": [
+        "receivable"
+      ],
+      "sql": "SELECT 1.0*paid/nullif(amount,0) FROM receivable WHERE customer_id=?",
+      "columns": [
+        "1.0*paid/nullif(amount,0)"
+      ],
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost": 0,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.021,
+      "error": null
+    },
+    {
+      "id": "Q119",
+      "category": "结构变更",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.013,
+      "error": null
+    },
+    {
+      "id": "Q120",
+      "category": "正确拒绝",
+      "expected_status": "unsupported",
+      "expected_rows": [],
+      "expected_tables": [],
+      "status": "unsupported",
+      "rows": [],
+      "tables": [],
+      "sql": "",
+      "columns": [],
+      "calls": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost": null,
+      "retries": 0,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 0.011,
+      "error": null
+    }
+  ]
+}
