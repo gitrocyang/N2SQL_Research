@@ -22,7 +22,8 @@ def normalize_question(question: str) -> str:
     """只归一明确等价表达，不用模糊距离决定模板命中。"""
     q = unicodedata.normalize("NFKC", question).strip().strip(" ?。！!？").casefold()
     q = re.sub(r"\s+", "", q)
-    q = re.sub(r"^(?:请帮我|帮我|请)?(?:查询|查看|统计)", "", q)
+    q = re.sub(r"^(?:请告诉我|告诉我)[，,:：]?", "", q)
+    q = re.sub(r"^(?:请帮我|帮我|请)?(?:查询|查看|统计)(?:一下)?", "", q)
     q = re.sub(r"上(?:个)?月", "上月", q)
     q = re.sub(r"(?:我自己|我个人|我本人|本人|我的|我)$", "本人", q)
     q = re.sub(r"^(?:我自己|我个人|我本人|本人|我的|我)(?:的)?", "本人", q)
@@ -30,17 +31,27 @@ def normalize_question(question: str) -> str:
     return q
 
 
+def metric_phrase(question: str, period: str) -> str:
+    q = normalize_question(question)
+    q = re.sub(r"^(?:本人|本部门|全公司)(?:的)?", "", q)
+    if period and q.startswith(period):
+        q = q[len(period) :].removeprefix("的")
+    return q
+
+
 def parse_intent(question: str) -> QueryIntent:
     q = normalize_question(question)
     subjects: set[Subject] = set()
-    if q.startswith("本人") or re.search(r"(?:查询|统计|查看)(?:我自己|本人|我的)", q):
+    if q.startswith("本人") or re.search(
+        r"我的|本人|我自己|只看我|只统计我|我(?:上月|本月|今年|去年|个人)", q
+    ):
         subjects.add("self")
-    if any(word in q for word in ("本部门", "我的部门", "所在部门", "本人部门")):
+    if any(word in q for word in ("本部门", "我的部门", "所在部门", "本人部门", "本人所在部门")):
         subjects.discard("self")
         subjects.add("department")
     if any(word in q for word in ("全公司", "全体员工", "公司整体", "所有员工")):
         subjects.add("company")
-    if re.search(r"指定员工|员工\d+|(?:员工|业务员)(?:为|叫|姓名)", q):
+    if re.search(r"指定员工|员工\d+|(?:员工|业务员)(?:为(?!准)|叫|姓名)", q):
         subjects.add("employee")
     subject: Subject = (
         next(iter(subjects)) if len(subjects) == 1 else "conflict" if subjects else "unspecified"

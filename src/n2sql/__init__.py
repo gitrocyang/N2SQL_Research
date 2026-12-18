@@ -3,6 +3,7 @@
 from .catalog import Catalog
 from .context import CONTEXT_FORMATS, ContextFormat
 from .engine import N2SQL, ExecutionError
+from .intent import QueryIntent, parse_intent
 from .models import (
     Asset,
     Column,
@@ -18,8 +19,10 @@ from .models import (
     QueryResult,
     Relation,
     RequestContext,
+    RowLimit,
     Rule,
     Source,
+    SourcePlans,
     StructuredQuery,
     Template,
 )
@@ -43,11 +46,15 @@ __all__ = [
     "QueryExample",
     "QueryPlan",
     "QueryRequest",
+    "QueryIntent",
+    "parse_intent",
     "QueryResult",
     "Relation",
     "RequestContext",
+    "RowLimit",
     "Rule",
     "Source",
+    "SourcePlans",
     "StructuredQuery",
     "Template",
 ]

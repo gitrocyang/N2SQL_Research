@@ -137,3 +137,33 @@ def sql_row_limit(sql: str, source: Source) -> int:
     if limit is None or not isinstance(limit.expression, exp.Literal):
         raise InvalidQuery("执行 SQL 缺少固定上限")
     return int(limit.expression.this)
+
+
+def binds_identity(sql: str, source: Source, parameter_names: set[str], field: str) -> bool:
+    """只接受能够静态证明为必需的单事实表身份等值条件。"""
+    try:
+        root = sqlglot.parse_one(sql, read=source.dialect)
+    except sqlglot.errors.SqlglotError:
+        return False
+    if not isinstance(root, exp.Select) or len(tuple(root.find_all(exp.Table))) != 1:
+        return False
+    where = root.args.get("where")
+    if where is None:
+        return False
+
+    def has_guard(node: exp.Expr) -> bool:
+        if isinstance(node, exp.Paren):
+            return has_guard(node.this)
+        if isinstance(node, exp.And):
+            return has_guard(node.left) or has_guard(node.right)
+        if not isinstance(node, exp.EQ):
+            return False
+        return any(
+            isinstance(left, exp.Column)
+            and left.name == field
+            and isinstance(right, exp.Placeholder)
+            and right.name in parameter_names
+            for left, right in ((node.left, node.right), (node.right, node.left))
+        )
+
+    return has_guard(where.this)

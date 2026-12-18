@@ -83,6 +83,24 @@ async def test_own_question_variants_and_fixed_calendar():
         assert plan.status == "clarify"
     assert model_calls == 0
     no_template = N2SQL(cat, llm=model, authorization=allow, executor=execute)
-    missed = await no_template.query(QueryRequest("我的销售额？", ctx(11)))
-    assert missed.status == "clarify" and not missed.rows and model_calls == 0
+    for question in (
+        "我的销售额？",
+        "销售额只看我自己",
+        "请问我的销售额",
+        "请告诉我，我上月销售额",
+        "统计一下我的销售额",
+    ):
+        missed = await no_template.query(QueryRequest(question, ctx(11)))
+        assert missed.status == "clarify" and not missed.rows and model_calls == 0
+    wrong = Template(
+        "wrong",
+        "sales-db",
+        "SELECT SUM(amount) FROM sales WHERE id = :eid",
+        {"sales": "1"},
+        params,
+        ("我的销售额",),
+        verified=True,
+    )
+    wrong_engine = N2SQL(cat, templates=(wrong,), llm=model)
+    assert (await wrong_engine.generate(QueryRequest("我的销售额", ctx(11)))).status == "clarify"
     db.close()

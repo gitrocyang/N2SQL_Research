@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping
 
+from .intent import QueryIntent
+
 Scalar = str | int | float | bool | None
 Status = Literal["ok", "clarify", "unsupported", "invalid", "denied", "failed", "timeout"]
 
@@ -140,6 +142,14 @@ class QueryPlan:
     token_usage: int | None = None
     strategy: str = ""
     row_limit: RowLimit | None = None
+    intent: QueryIntent | None = None
+
+
+@dataclass(frozen=True)
+class SourcePlans:
+    status: Status
+    plans: tuple[QueryPlan, ...]
+    message: str = ""
 
 
 @dataclass(frozen=True)
@@ -214,6 +224,10 @@ class Metric:
     subtract: Measure | None = None
     denominator_filters: tuple[Filter, ...] = ()
     subtract_filters: tuple[Filter, ...] = ()
+    questions: tuple[str, ...] = ()
+    source_id: str | None = None
+    asset_version: str | None = None
+    time_field: str | None = None
 
 
 @dataclass(frozen=True)
