@@ -1,0 +1,15 @@
+{
+  "live_model": {
+    "run": false,
+    "reason": "无已验证且获准使用的真实模型端点",
+    "accuracy": null,
+    "cost": null,
+    "vanna_right_n2sql_wrong": null
+  },
+  "native": {
+    "socket_preflight": "PermissionError errno=1",
+    "postgresql": "未执行原生查询；上一轮实测二进制 16.2",
+    "mysql_8": "未执行原生查询；上一轮实测二进制 8.4.9",
+    "mysql_5_7": "未执行原生查询；未确认二进制"
+  }
+}

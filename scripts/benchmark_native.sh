@@ -35,7 +35,9 @@ case "$kind" in
         base=$(dirname "$bins")
         timeout 70 "$bins/mysqld" --no-defaults --initialize-insecure --basedir="$base" --datadir="$scratch/data" --innodb-buffer-pool-size=16M --log-error="$scratch/init.log" || { cat "$scratch/init.log" >&2; exit 1; }
         socket="$scratch/mysql.sock"
-        "$bins/mysqld" --no-defaults --basedir="$base" --datadir="$scratch/data" --pid-file="$scratch/server.pid" --socket="$socket" --skip-networking --mysqlx=OFF --innodb-buffer-pool-size=16M --log-error="$scratch/server.log" &
+        mysqlx=()
+        if [[ "$("$bins/mysqld" --version)" != *" 5.7."* ]]; then mysqlx=(--mysqlx=OFF); fi
+        "$bins/mysqld" --no-defaults --basedir="$base" --datadir="$scratch/data" --pid-file="$scratch/server.pid" --socket="$socket" --skip-networking "${mysqlx[@]}" --innodb-buffer-pool-size=16M --log-error="$scratch/server.log" &
         pid=$!
         for _ in {1..50}; do
             if "$bins/mysqladmin" --no-defaults --socket="$socket" -u root ping --silent >/dev/null 2>&1; then break; fi

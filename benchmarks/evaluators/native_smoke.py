@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from n2sql import (
@@ -19,7 +20,7 @@ from n2sql import (
     Template,
 )
 
-DDL = "CREATE TABLE sale_record(id INTEGER PRIMARY KEY, employee_id INTEGER, amount INTEGER, active INTEGER)"
+DDL = "CREATE TABLE sale_record(id INTEGER PRIMARY KEY, employee_id INTEGER, amount INTEGER, active INTEGER); CREATE TABLE refund_record(id INTEGER PRIMARY KEY, sale_id INTEGER, day DATE, amount INTEGER)"
 
 
 async def run(dialect, socket):
@@ -41,14 +42,25 @@ async def run(dialect, socket):
             if dialect == "mysql":
                 cur.execute("CREATE DATABASE n2sql_synthetic")
                 cur.execute("USE n2sql_synthetic")
-            cur.execute(DDL)
+            for statement in DDL.split(";"):
+                cur.execute(statement)
             cur.executemany(
                 "INSERT INTO sale_record VALUES (%s,%s,%s,%s)",
                 [(1, 7, 800, 1), (2, 7, 200, 1), (3, 8, 300, 1), (4, 7, 100, 0)],
             )
+            cur.executemany(
+                "INSERT INTO refund_record VALUES (%s,%s,%s,%s)",
+                [
+                    (1, 1, date(2026, 12, 1), 40),
+                    (2, 1, date(2026, 12, 31), 10),
+                    (3, 1, date(2027, 1, 1), 70),
+                ],
+            )
         conn.commit()
         cat = Catalog.from_ddl(DDL, "fixture", dialect=dialect, version=version)
-        actor = RequestContext("fixture", frozenset({"sale_record"}), {"employee_id": 7})
+        actor = RequestContext(
+            "fixture", frozenset({"sale_record", "refund_record"}), {"employee_id": 7}
+        )
 
         async def authorize(plan, ctx):
             return plan if set(plan.asset_ids) <= ctx.allowed_assets else None
@@ -117,14 +129,65 @@ async def run(dialect, socket):
                 result.error,
             )
         assert calls == 1
+        native = conn.cursor()
+        try:
+            # 配置值和日期经原生驱动传入。关联事实先各自聚合再连接。
+            native.execute("START TRANSACTION READ ONLY")
+            native.execute(
+                "SELECT SUM(s.amount-COALESCE(r.total,0)) FROM sale_record s "
+                "LEFT JOIN (SELECT sale_id,SUM(amount) AS total FROM refund_record "
+                "WHERE day >= %s AND day < %s GROUP BY sale_id) r ON r.sale_id=s.id "
+                "WHERE s.active=1 AND s.employee_id=%s",
+                (date(2026, 12, 1), date(2027, 1, 1), 7),
+            )
+            assert native.fetchone() == (950,)
+            native.execute(
+                "SELECT amount FROM sale_record WHERE id=%s UNION ALL "
+                "SELECT amount FROM refund_record WHERE id=%s ORDER BY amount",
+                (1, 1),
+            )
+            assert tuple(native.fetchall()) == ((40,), (800,))
+            conn.rollback()
+        finally:
+            native.close()
+        limit = N2SQL(cat, authorization=authorize, executor=execute, max_rows=2)
+        limited = await limit.query(
+            QueryRequest(
+                "全部订单", actor, structured=StructuredQuery("sale_record", fields=("id",))
+            )
+        )
+        assert limited.status == "ok" and limited.row_count == 2 and not limited.complete
         blocked = await engine.query(
             QueryRequest("我的销售金额", RequestContext("fixture", frozenset()), template_id="mine")
         )
         assert blocked.status == "denied"
+        with conn.cursor() as cur:
+            # 仅在独占测试会话验证固定时限，不发出不受控的慢查询。
+            if dialect == "postgres":
+                import psycopg
+
+                cur.execute("SET LOCAL statement_timeout = '20ms'")
+                try:
+                    cur.execute("SELECT pg_sleep(0.2)")
+                except psycopg.errors.QueryCanceled:
+                    pass
+                else:
+                    raise AssertionError("PG 原生时限未生效")
+            else:
+                import pymysql
+
+                cur.execute("SET SESSION max_execution_time=20")
+                try:
+                    cur.execute("SELECT SLEEP(0.2)")
+                    assert cur.fetchone() == (1,)
+                except pymysql.err.OperationalError as exc:
+                    if exc.args[0] != 3024:
+                        raise
+        conn.rollback()
         return {
             "database": dialect,
             "version": version,
-            "passed": 4,
+            "passed": 8,
             "calls_to_model_double": calls,
             "isolation": "临时 Unix socket，查询事务只读",
         }
