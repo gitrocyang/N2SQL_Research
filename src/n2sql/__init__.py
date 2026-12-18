@@ -1,6 +1,7 @@
 """N2SQL 对外入口。"""
 
 from .catalog import Catalog
+from .context import CONTEXT_FORMATS, ContextFormat
 from .engine import N2SQL, ExecutionError
 from .models import (
     Asset,
@@ -25,6 +26,8 @@ from .models import (
 from .providers import OpenAICompatible
 
 __all__ = [
+    "CONTEXT_FORMATS",
+    "ContextFormat",
     "Asset",
     "Catalog",
     "Column",

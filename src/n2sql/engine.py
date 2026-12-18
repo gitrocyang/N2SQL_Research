@@ -4,12 +4,13 @@ import asyncio
 import json
 import re
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict, replace
+from dataclasses import replace
 from datetime import date
 from time import perf_counter
 from typing import Literal
 
 from .catalog import Catalog, Embedding, discover, words
+from .context import CONTEXT_FORMATS, ContextFormat, render_context
 from .models import (
     Asset,
     ExecutionData,
@@ -69,6 +70,7 @@ class N2SQL:
         max_rows: int = 1000,
         max_assets: int = 8,
         max_context_chars: int = 24000,
+        context_format: ContextFormat = "json",
         today: Callable[[], date] = date.today,
     ) -> None:
         if not (
@@ -77,6 +79,7 @@ class N2SQL:
             and 1 <= max_rows <= 100000
             and 1 <= max_assets <= 32
             and max_context_chars >= 1500
+            and context_format in CONTEXT_FORMATS
         ):
             raise ValueError("引擎资源限制无效")
         self.metadata, self.llm, self.embedding = metadata, llm, embedding
@@ -89,6 +92,7 @@ class N2SQL:
         )
         self.timeout, self.max_retries, self.max_rows = timeout, max_retries, max_rows
         self.max_assets, self.max_context_chars, self.today = max_assets, max_context_chars, today
+        self.context_format = context_format
 
     async def discover(self, request: QueryRequest) -> tuple[Asset, ...]:
         async with asyncio.timeout(self.timeout):
@@ -106,28 +110,19 @@ class N2SQL:
         assets = tuple(a for a in self.metadata.allowed(request.context) if a.id in requested)
         ids = {a.id for a in assets}
         rules = [r.text for r in self.rules if r.asset_ids and r.asset_ids <= ids]
-        metrics = [asdict(m) for m in self.metrics if m.asset_id in ids]
+        metrics = [m for m in self.metrics if m.asset_id in ids]
         examples = [
             e
             for e in self.examples
             if e.verified and e.source_id == source.id and e.asset_ids and e.asset_ids <= ids
         ]
         examples.sort(key=lambda e: -len(words(e.question) & words(request.question)))
-        dictionary = [
-            asdict(replace(a, relations=tuple(r for r in a.relations if r.target_asset in ids)))
+        selected = tuple(
+            replace(a, relations=tuple(r for r in a.relations if r.target_asset in ids))
             for a in assets
-        ]
-        content = json.dumps(
-            {
-                "方言": source.dialect,
-                "版本": source.version,
-                "问题": request.question,
-                "可选资产": dictionary,
-                "业务规则": rules,
-                "指标": metrics,
-                "示例": [{"问": e.question, "SQL": e.sql} for e in examples[:3]],
-            },
-            ensure_ascii=False,
+        )
+        content = render_context(
+            self.context_format, source, request.question, selected, rules, metrics, examples[:3]
         )
         if len(content) > self.max_context_chars:
             raise InvalidQuery("上下文超过预算，请缩小查询范围")
