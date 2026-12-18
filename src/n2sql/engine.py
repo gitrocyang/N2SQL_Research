@@ -21,12 +21,13 @@ from .models import (
     QueryRequest,
     QueryResult,
     RequestContext,
+    RowLimit,
     Rule,
     Status,
     Template,
 )
 from .planning import bind_template, compile_structured
-from .validation import InvalidQuery, validate_sql
+from .validation import InvalidQuery, sql_row_limit, validate_sql
 
 LLM = Callable[[str], Awaitable[str | ModelResponse]]
 Authorization = Callable[[QueryPlan, RequestContext], Awaitable[QueryPlan | None]]
@@ -68,6 +69,7 @@ class N2SQL:
         timeout: float = 30,
         max_retries: int = 1,
         max_rows: int = 1000,
+        host_max_rows: int = 1000,
         max_assets: int = 8,
         max_context_chars: int = 24000,
         context_format: ContextFormat = "json",
@@ -77,6 +79,7 @@ class N2SQL:
             timeout > 0
             and 0 <= max_retries <= 3
             and 1 <= max_rows <= 100000
+            and 1 <= host_max_rows <= 100000
             and 1 <= max_assets <= 32
             and max_context_chars >= 1500
             and context_format in CONTEXT_FORMATS
@@ -91,6 +94,7 @@ class N2SQL:
             metrics,
         )
         self.timeout, self.max_retries, self.max_rows = timeout, max_retries, max_rows
+        self.host_max_rows = host_max_rows
         self.max_assets, self.max_context_chars, self.today = max_assets, max_context_chars, today
         self.context_format = context_format
 
@@ -219,8 +223,54 @@ class N2SQL:
                 if status != "ok" or not isinstance(payload.get("sql"), str):
                     raise InvalidQuery("模型未返回有效候选 SQL")
                 sql, params = payload["sql"], {}
-        sql, ids = validate_sql(sql, source, assets, params, self.max_rows)
-        return QueryPlan("ok", source.id, sql, params, ids, token_usage=tokens, strategy=strategy)
+        row_limit = self._row_limit(request)
+        sql, ids = validate_sql(
+            sql,
+            source,
+            assets,
+            params,
+            row_limit.sql_limit,
+            replace_limit=strategy != "template",
+            offset=request.offset if strategy != "template" or request.offset else None,
+        )
+        row_limit = replace(row_limit, sql_limit=sql_row_limit(sql, source))
+        return QueryPlan(
+            "ok",
+            source.id,
+            sql,
+            params,
+            ids,
+            token_usage=tokens,
+            strategy=strategy,
+            row_limit=row_limit,
+        )
+
+    def _row_limit(self, request: QueryRequest) -> RowLimit:
+        explicit = request.limit
+        if explicit is None:
+            match = re.search(
+                r"(?:前|TOP\s*)([1-9][0-9]{0,4})(?:\s*(?:名|条|行|个)|\s*$)",
+                request.question,
+                flags=re.IGNORECASE,
+            )
+            explicit = int(match.group(1)) if match else None
+        if explicit is not None and (type(explicit) is not int or not 1 <= explicit <= 100000):
+            raise InvalidQuery("明确的结果数量必须是有效正整数")
+        if type(request.offset) is not int or not 0 <= request.offset <= 100000:
+            raise InvalidQuery("分页偏移无效")
+        maximum = min(self.max_rows, self.host_max_rows)
+        if explicit is not None:
+            visible = min(maximum, explicit)
+            sql_limit = min(self.host_max_rows, visible + 1) if visible < explicit else visible
+            return RowLimit("user", visible, sql_limit, explicit, request.offset)
+        if request.structured is not None:
+            visible = min(maximum, request.structured.limit)
+            return RowLimit(
+                "preview", visible, min(self.host_max_rows, visible + 1), offset=request.offset
+            )
+        return RowLimit(
+            "system", maximum, min(self.host_max_rows, maximum + 1), offset=request.offset
+        )
 
     async def generate(self, request: QueryRequest) -> QueryPlan:
         try:
@@ -242,16 +292,29 @@ class N2SQL:
 
         def done(status: Status, error: str = "", data: ExecutionData | None = None) -> QueryResult:
             data = data or ExecutionData((), ())
+            bounds = plan.row_limit
+            visible = bounds.visible if bounds is not None else self.max_rows
+            truncated = data.truncated or len(data.rows) > visible
+            completeness: Literal["complete", "truncated", "unknown"] = "unknown"
+            if status == "ok" and bounds is not None:
+                if truncated:
+                    completeness = "truncated"
+                elif bounds.offset:
+                    # 已跳过前页；此结果不能代表未分页的全集。
+                    completeness = "unknown"
+                elif len(data.rows) < bounds.sql_limit:
+                    completeness = "complete"
             return QueryResult(
                 status,
                 replace(plan, token_usage=used_tokens),
                 data.columns,
-                data.rows[: self.max_rows],
+                data.rows[:visible],
                 data.types,
-                data.truncated or len(data.rows) > self.max_rows,
+                truncated,
                 (perf_counter() - started) * 1000,
                 retries,
                 error,
+                completeness,
             )
 
         if self.authorization is None or self.executor is None:
@@ -296,11 +359,15 @@ class N2SQL:
                             source,
                             self.metadata.allowed(request.context),
                             approved.parameters,
-                            self.max_rows,
+                            plan.row_limit.sql_limit
+                            if plan.row_limit is not None
+                            else self.max_rows,
                         )
                     except InvalidQuery:
                         return done("denied", "授权后的查询不满足执行边界")
-                    plan = replace(approved, sql=sql, asset_ids=ids)
+                    actual = sql_row_limit(sql, source)
+                    bounds = replace(plan.row_limit, sql_limit=actual) if plan.row_limit else None
+                    plan = replace(approved, sql=sql, asset_ids=ids, row_limit=bounds)
                     try:
                         data = await executor(plan, request.context)
                         return done("ok", data=data)

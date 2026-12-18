@@ -21,6 +21,9 @@ def validate_sql(
     assets: tuple[Asset, ...],
     parameters: Mapping[str, Scalar],
     max_rows: int,
+    *,
+    replace_limit: bool = False,
+    offset: int | None = None,
 ) -> tuple[str, tuple[str, ...]]:
     if not sql or len(sql) > 40000 or not 1 <= max_rows <= 100000:
         raise InvalidQuery("SQL 长度或行数限制无效")
@@ -101,7 +104,9 @@ def validate_sql(
             quote_identifiers=False,
         )
         limit = root.args.get("limit")
-        if limit:
+        if replace_limit:
+            root.limit(max_rows, copy=False)
+        elif limit:
             count = limit.expression
             if not isinstance(count, exp.Literal) or not count.is_int or int(count.this) < 0:
                 raise InvalidQuery("仅支持固定非负的 LIMIT")
@@ -109,6 +114,12 @@ def validate_sql(
                 root.limit(max_rows, copy=False)
         else:
             root.limit(max_rows, copy=False)
+        if offset is not None:
+            root.set("offset", None)
+            if offset:
+                if root.args.get("order") is None:
+                    raise InvalidQuery("分页需要明确且稳定的排序")
+                root.offset(offset, copy=False)
         # 只转换 AST 已验证的命名标记，不改字符串常量，也不拼接实际参数值。
         for placeholder in tuple(root.find_all(exp.Placeholder)):
             placeholder.replace(exp.Var(this=":" + placeholder.name))
@@ -117,3 +128,12 @@ def validate_sql(
         )
     except sqlglot.errors.SqlglotError as exc:
         raise InvalidQuery("SQL 语法、字段或目标方言校验失败") from exc
+
+
+def sql_row_limit(sql: str, source: Source) -> int:
+    """从已经校验过的查询读取宿主实际保留的上限。"""
+    root = sqlglot.parse_one(sql, read=source.dialect)
+    limit = root.args.get("limit")
+    if limit is None or not isinstance(limit.expression, exp.Literal):
+        raise InvalidQuery("执行 SQL 缺少固定上限")
+    return int(limit.expression.this)

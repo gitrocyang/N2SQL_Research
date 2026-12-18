@@ -95,6 +95,23 @@ class QueryRequest:
     structured: StructuredQuery | None = None
     parameters: Mapping[str, Scalar] = field(default_factory=dict)
     template_id: str | None = None
+    limit: int | None = None
+    offset: int = 0
+
+
+@dataclass(frozen=True)
+class RowLimit:
+    """保留用户意图、返回预算及实际 SQL 上限。"""
+
+    source: Literal["user", "preview", "system"]
+    visible: int
+    sql_limit: int
+    requested: int | None = None
+    offset: int = 0
+
+    @property
+    def probe(self) -> bool:
+        return self.sql_limit > self.visible
 
 
 @dataclass(frozen=True)
@@ -108,6 +125,7 @@ class QueryPlan:
     error: str = ""
     token_usage: int | None = None
     strategy: str = ""
+    row_limit: RowLimit | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +147,7 @@ class QueryResult:
     elapsed_ms: float = 0
     retries: int = 0
     error: str = ""
+    completeness: Literal["complete", "truncated", "unknown"] = "unknown"
 
     @property
     def sql(self) -> str:
@@ -140,7 +159,18 @@ class QueryResult:
 
     @property
     def complete(self) -> bool:
-        return self.status == "ok" and not self.truncated
+        return self.status == "ok" and self.completeness == "complete" and not self.truncated
+
+    @property
+    def target_satisfied(self) -> bool:
+        bounds = self.plan.row_limit
+        return self.complete or (
+            self.status == "ok"
+            and bounds is not None
+            and bounds.source == "user"
+            and bounds.requested is not None
+            and len(self.rows) >= bounds.requested
+        )
 
 
 @dataclass(frozen=True)
