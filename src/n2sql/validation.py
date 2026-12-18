@@ -56,7 +56,10 @@ def validate_sql(
                 for n in root.walk()
             ):
                 raise InvalidQuery("MySQL 5.7 不支持该查询结构")
-        if {n.name for n in root.find_all(exp.Placeholder)} != set(parameters):
+        placeholders = {n.name for n in root.find_all(exp.Placeholder)}
+        if placeholders != set(parameters) or any(
+            not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) for name in placeholders
+        ):
             raise InvalidQuery("SQL 参数与绑定定义不匹配")
         known = {a.physical_name.casefold(): a for a in assets}
         referenced: set[str] = set()
@@ -106,6 +109,9 @@ def validate_sql(
                 root.limit(max_rows, copy=False)
         else:
             root.limit(max_rows, copy=False)
+        # 只转换 AST 已验证的命名标记，不改字符串常量，也不拼接实际参数值。
+        for placeholder in tuple(root.find_all(exp.Placeholder)):
+            placeholder.replace(exp.Var(this=":" + placeholder.name))
         return root.sql(dialect=source.dialect, unsupported_level=sqlglot.ErrorLevel.RAISE), tuple(
             sorted(referenced)
         )

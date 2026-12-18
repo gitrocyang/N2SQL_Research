@@ -102,6 +102,8 @@ class N2SQL:
 
     def build_context(self, request: QueryRequest, assets: tuple[Asset, ...]) -> str:
         source = self.metadata.source(request.context.source_id)
+        requested = {a.id for a in assets if a.source_id == source.id}
+        assets = tuple(a for a in self.metadata.allowed(request.context) if a.id in requested)
         ids = {a.id for a in assets}
         rules = [r.text for r in self.rules if r.asset_ids and r.asset_ids <= ids]
         metrics = [asdict(m) for m in self.metrics if m.asset_id in ids]
@@ -251,7 +253,7 @@ class N2SQL:
                 data.columns,
                 data.rows[: self.max_rows],
                 data.types,
-                data.truncated or len(data.rows) >= self.max_rows,
+                data.truncated or len(data.rows) > self.max_rows,
                 (perf_counter() - started) * 1000,
                 retries,
                 error,

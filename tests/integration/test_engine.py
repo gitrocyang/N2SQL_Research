@@ -160,3 +160,51 @@ def test_scoped_metric_filters_and_zero_denominator():
     )
     assert result.status == "ok" and result.rows == ((50, 70, None),)
     db.close()
+
+
+def test_exact_result_limit_is_not_evidence_of_truncation():
+    _, catalog = setup()
+    request = QueryRequest(
+        "", RequestContext("demo", frozenset({"sales"})), StructuredQuery("sales", fields=("id",))
+    )
+
+    async def allow(plan, _context):
+        return plan
+
+    async def exact(_plan, _context):
+        return ExecutionData(("id",), ((1,), (2,)))
+
+    async def truncated(_plan, _context):
+        return ExecutionData(("id",), ((1,), (2,)), truncated=True)
+
+    async def over_limit(_plan, _context):
+        return ExecutionData(("id",), ((1,), (2,), (3,)))
+
+    for executor, expected in ((exact, False), (truncated, True), (over_limit, True)):
+        engine = N2SQL(catalog, max_rows=2, authorization=allow, executor=executor)
+        result = asyncio.run(engine.query(request))
+        assert result.rows == ((1,), (2,))
+        assert result.truncated is expected
+
+
+def test_timeout_cancellation_and_unavailable_model():
+    _, catalog = setup()
+    request = QueryRequest("sales", RequestContext("demo", frozenset({"sales"})))
+
+    async def slow(_prompt):
+        await asyncio.sleep(10)
+
+    assert asyncio.run(N2SQL(catalog).generate(request)).status == "unsupported"
+    assert asyncio.run(N2SQL(catalog, llm=slow, timeout=0.01).generate(request)).status == "timeout"
+
+    async def cancel():
+        task = asyncio.create_task(N2SQL(catalog, llm=slow).generate(request))
+        await asyncio.sleep(0)
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            return
+        raise AssertionError("取消不得转换为普通结果")
+
+    asyncio.run(cancel())

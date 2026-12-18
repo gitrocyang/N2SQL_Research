@@ -58,3 +58,46 @@ def test_unknown_field_and_limit():
     )
     assert result.endswith("LIMIT 10")
     assert ids == ("sale",)
+
+
+@pytest.mark.parametrize("dialect", ["mysql", "postgres"])
+def test_unified_named_parameter_contract(dialect):
+    catalog = Catalog.from_ddl("CREATE TABLE sales (department INT)", "demo", dialect)
+    sql, _ = validate_sql(
+        "SELECT department FROM sales WHERE department = :department",
+        catalog.sources[0],
+        catalog.assets,
+        {"department": 7},
+        10,
+    )
+    assert " = :department" in sql
+
+
+def test_public_context_uses_canonical_authorized_metadata():
+    a = Asset("sales", "west", "sales", (Column("public_column"),))
+    b = Asset("catalog", "west", "catalog", (Column("private_column"),))
+    overridden = Asset("sales", "west", "sales", (Column("forged_column"),))
+    engine = N2SQL(Catalog((Source("west", "postgres"),), (a, b)))
+    request = QueryRequest("sales", RequestContext("west", frozenset({"sales"})))
+    context = engine.build_context(request, (overridden, b))
+    assert "public_column" in context
+    assert "private_column" not in context and "forged_column" not in context
+
+
+def test_postgres_join_cte_aggregate_structure():
+    catalog = Catalog.from_ddl(
+        "CREATE TABLE buyer (id INT PRIMARY KEY); CREATE TABLE sale (id INT, buyer_id INT, amount INT)",
+        "demo",
+        "postgres",
+    )
+    sql, assets = validate_sql(
+        "WITH totals AS (SELECT buyer_id, SUM(amount) AS total FROM sale GROUP BY buyer_id) "
+        "SELECT buyer.id, totals.total FROM buyer JOIN totals ON buyer.id = totals.buyer_id "
+        "ORDER BY totals.total DESC",
+        catalog.sources[0],
+        catalog.assets,
+        {},
+        10,
+    )
+    assert assets == ("buyer", "sale")
+    assert "GROUP BY buyer_id" in sql and sql.endswith("LIMIT 10")
