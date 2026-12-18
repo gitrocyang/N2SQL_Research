@@ -11,7 +11,7 @@ from typing import Literal
 
 from .catalog import AssetVectorCache, Catalog, Embedding, discover, words
 from .context import CONTEXT_FORMATS, ContextFormat, budgeted_context
-from .intent import QueryIntent, metric_phrase, normalize_question, parse_intent
+from .intent import QueryIntent, metric_phrase, normalize_question, parse_intent, parse_top_n
 from .models import (
     Asset,
     ExecutionData,
@@ -303,6 +303,15 @@ class N2SQL:
             if selected is None:
                 return self._failure(request, "denied", "指定资产未授权")
             assets = (selected,)
+            if intent.subject == "employee":
+                return self._failure(request, "clarify", "指定员工需要已验证模板才能确定人员筛选")
+            if intent.subject == "company":
+                identity_columns = {
+                    request.context.employee_columns.get(selected.id, "employee_id"),
+                    request.context.department_columns.get(selected.id, "department_id"),
+                }
+                if any(f.field in identity_columns for f in structured.filters):
+                    return self._failure(request, "clarify", "全公司范围与指定人员筛选冲突")
             if intent.subject in {"self", "department"}:
                 is_self = intent.subject == "self"
                 columns = (
@@ -447,12 +456,7 @@ class N2SQL:
     def _row_limit(self, request: QueryRequest) -> RowLimit:
         explicit = request.limit
         if explicit is None:
-            match = re.search(
-                r"(?:前|TOP\s*)([1-9][0-9]{0,4})(?:\s*(?:名|条|行|个)|\s*$)",
-                request.question,
-                flags=re.IGNORECASE,
-            )
-            explicit = int(match.group(1)) if match else None
+            explicit = parse_top_n(request.question)
         if explicit is not None and (type(explicit) is not int or not 1 <= explicit <= 100000):
             raise InvalidQuery("明确的结果数量必须是有效正整数")
         if type(request.offset) is not int or not 0 <= request.offset <= 100000:

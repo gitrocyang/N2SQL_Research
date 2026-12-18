@@ -104,3 +104,26 @@ async def test_own_question_variants_and_fixed_calendar():
     wrong_engine = N2SQL(cat, templates=(wrong,), llm=model)
     assert (await wrong_engine.generate(QueryRequest("我的销售额", ctx(11)))).status == "clarify"
     db.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question",
+    [
+        "指定员工销售额",
+        "员工11销售额",
+        "我的和本部门的销售额",
+        "我与全公司的销售额",
+        "我的销售额及全公司销售额",
+    ],
+)
+async def test_explicit_competing_subjects_do_not_compile_unfiltered_query(question):
+    from n2sql import StructuredQuery
+
+    catalog = Catalog.from_ddl("CREATE TABLE sales (employee_id INT, amount INT)", "s", "postgres")
+    scope = RequestContext(
+        "s", frozenset({"sales"}), {"employee_id": 11}, employee_columns={"sales": "employee_id"}
+    )
+    request = QueryRequest(question, scope, StructuredQuery("sales", fields=("amount",)))
+    plan = await N2SQL(catalog).generate(request)
+    assert plan.status == "clarify" and not plan.sql

@@ -42,12 +42,11 @@ def metric_phrase(question: str, period: str) -> str:
 def parse_intent(question: str) -> QueryIntent:
     q = normalize_question(question)
     subjects: set[Subject] = set()
-    if q.startswith("本人") or re.search(
-        r"我的|本人|我自己|只看我|只统计我|我(?:上月|本月|今年|去年|个人)", q
-    ):
+    personal_department = r"(?:本人|我)(?:的|所在)?部门"
+    self_text = re.sub(personal_department, "本部门", q)
+    if re.search(r"我的|本人|我自己|只看我|只统计我|我(?:上月|本月|今年|去年|个人)", self_text):
         subjects.add("self")
-    if any(word in q for word in ("本部门", "我的部门", "所在部门", "本人部门", "本人所在部门")):
-        subjects.discard("self")
+    if "本部门" in self_text or "所在部门" in self_text:
         subjects.add("department")
     if any(word in q for word in ("全公司", "全体员工", "公司整体", "所有员工")):
         subjects.add("company")
@@ -73,3 +72,35 @@ def parse_intent(question: str) -> QueryIntent:
         "",
     )
     return QueryIntent(subject, "|".join(periods), compare, grain, dimension, metric)
+
+
+def parse_top_n(question: str) -> int | None:
+    """只接受明确前 N 行/名或结尾的数词，无模型推断。"""
+    q = unicodedata.normalize("NFKC", question).strip().rstrip("？?。！!")
+    match = re.search(
+        r"(?:前|TOP\s*)([1-9][0-9]{0,4}|[一二两三四五六七八九十]{1,3})"
+        r"(?:\s*(?:名|条|行|个)|\s*$)",
+        q,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    token = match.group(1)
+    if token.isascii():
+        return int(token)
+    digits = {ch: i for i, ch in enumerate("零一二三四五六七八九")}
+    digits["两"] = 2
+    if token == "十":
+        return 10
+    if len(token) == 1:
+        return digits.get(token)
+    if token.count("十") == 1:
+        left, right = token.split("十")
+        if (
+            len(left) <= 1
+            and len(right) <= 1
+            and (not left or left in digits)
+            and (not right or right in digits)
+        ):
+            return digits.get(left, 1) * 10 + digits.get(right, 0)
+    return None

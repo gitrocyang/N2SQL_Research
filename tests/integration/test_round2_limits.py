@@ -117,3 +117,16 @@ async def test_preview_and_offset_remain_partial_and_aggregate_is_complete():
     aggregate = await engine.query(QueryRequest("订单数", ctx))
     assert aggregate.rows == ((150,),) and aggregate.complete
     db.close()
+
+
+@pytest.mark.asyncio
+async def test_chinese_top_two_not_confused_with_model_limit():
+    db, cat, ctx, execute, authorize, model, _ = fixture(5)
+    engine = N2SQL(cat, llm=model, executor=execute, authorization=authorize, max_rows=4)
+    result = await engine.query(QueryRequest("订单取前二？", ctx))
+    assert result.row_count == 2 and result.target_satisfied and not result.complete
+    assert result.plan.row_limit is not None and result.plan.row_limit.requested == 2
+    unbounded = await engine.query(QueryRequest("全部订单", ctx))
+    assert unbounded.row_count == 4 and unbounded.truncated
+    assert unbounded.plan.row_limit is not None and unbounded.plan.row_limit.requested is None
+    db.close()
