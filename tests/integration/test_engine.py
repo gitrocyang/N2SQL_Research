@@ -121,3 +121,42 @@ def test_retry_reauthorizes_and_denial_stops():
         N2SQL(catalog, llm=model, authorization=deny, executor=exec_retry).query(r)
     )
     assert result.status == "denied" and events == ["model", "deny"]
+
+
+def test_scoped_metric_filters_and_zero_denominator():
+    from n2sql import Metric
+
+    db, catalog = setup()
+    metrics = (
+        Metric(
+            "emp4", "sales", Measure("sum", "amount", "emp4"), filters=(Filter("employee", "=", 4),)
+        ),
+        Metric(
+            "emp5", "sales", Measure("sum", "amount", "emp5"), filters=(Filter("employee", "=", 5),)
+        ),
+        Metric(
+            "ratio",
+            "sales",
+            Measure("sum", "amount", "ratio"),
+            denominator=Measure("count", "*", "count"),
+            denominator_filters=(Filter("employee", "=", 9),),
+        ),
+    )
+
+    async def authorizer(plan, _context):
+        return plan
+
+    async def executor(plan, _context):
+        cursor = db.execute(plan.sql, dict(plan.parameters))
+        return ExecutionData(tuple(c[0] for c in cursor.description), tuple(cursor.fetchall()))
+
+    r = QueryRequest(
+        "",
+        RequestContext("demo", frozenset({"sales"})),
+        StructuredQuery("sales", metric_ids=("emp4", "emp5", "ratio")),
+    )
+    result = asyncio.run(
+        N2SQL(catalog, metrics=metrics, authorization=authorizer, executor=executor).query(r)
+    )
+    assert result.status == "ok" and result.rows == ((50, 70, None),)
+    db.close()

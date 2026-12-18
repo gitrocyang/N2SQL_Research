@@ -165,6 +165,10 @@ class Metric:
     filters: tuple[Filter, ...] = ()
     description: str = ""
     grain: str = ""
+    denominator: Measure | None = None
+    subtract: Measure | None = None
+    denominator_filters: tuple[Filter, ...] = ()
+    subtract_filters: tuple[Filter, ...] = ()
 
 
 @dataclass(frozen=True)
