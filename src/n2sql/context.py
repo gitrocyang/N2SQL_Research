@@ -93,3 +93,27 @@ def _asset_ddl(asset: Asset, source: Source) -> str:
     return (
         f"CREATE TABLE {table} (" + ", ".join(columns) + ");\n注释数据：" + _json(_compact(details))
     )
+
+
+def budgeted_context(
+    kind: ContextFormat,
+    source: Source,
+    question: str,
+    assets: tuple[Asset, ...],
+    rules: list[str],
+    metrics: list[Metric],
+    examples: list[QueryExample],
+    budget: int,
+) -> str:
+    """优先保留授权字段、关联、指标和规则；仅先舍弃示例与冗余格式。"""
+    content = render_context(kind, source, question, assets, rules, metrics, examples)
+    if len(content) <= budget:
+        return content
+    for count in range(len(examples) - 1, -1, -1):
+        content = render_context(kind, source, question, assets, rules, metrics, examples[:count])
+        if len(content) <= budget:
+            return content
+    content = render_context("semantic", source, question, assets, rules, metrics, [])
+    if len(content) <= budget:
+        return content
+    raise ValueError("上下文预算无法容纳必要字段、关联及业务规则，请缩小查询范围")

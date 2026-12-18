@@ -15,6 +15,7 @@ class Column:
     enums: Mapping[str, Scalar] = field(default_factory=dict)
     unit: str = ""
     synonyms: tuple[str, ...] = ()
+    id: str = ""
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,14 @@ class Relation:
     column: str
     target_column: str
     cardinality: str = "many-to-one"
+    constraint_id: str = ""
+
+
+@dataclass(frozen=True)
+class Index:
+    id: str
+    columns: tuple[str, ...]
+    unique: bool = False
 
 
 @dataclass(frozen=True)
@@ -40,6 +49,8 @@ class Asset:
     synonyms: tuple[str, ...] = ()
     rules: tuple[str, ...] = ()
     version: str = "1"
+    indexes: tuple[Index, ...] = ()
+    confirmed: bool | None = None
 
     @property
     def physical_name(self) -> str:
@@ -61,6 +72,7 @@ class RequestContext:
     user_id: str | None = None
     employee_columns: Mapping[str, str] = field(default_factory=dict)
     department_columns: Mapping[str, str] = field(default_factory=dict)
+    allowed_columns: Mapping[str, frozenset[str]] | None = None
 
 
 @dataclass(frozen=True)

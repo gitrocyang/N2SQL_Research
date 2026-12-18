@@ -1,9 +1,12 @@
 """元数据构建及授权资产检索。"""
 
+import hashlib
+import json
 import math
 import re
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Literal
 
 from sqlglot import exp, parse
@@ -40,11 +43,58 @@ class Catalog:
         raise ValueError("数据源不存在")
 
     def allowed(self, context: RequestContext) -> tuple[Asset, ...]:
-        return tuple(
+        eligible = tuple(
             a
             for a in self.assets
             if a.source_id == context.source_id and a.id in context.allowed_assets
         )
+
+        selected = {
+            a.id: tuple(
+                c
+                for c in a.columns
+                if context.allowed_columns is None
+                or c.name in context.allowed_columns.get(a.id, frozenset())
+            )
+            for a in eligible
+        }
+        visible = {aid: {c.name for c in cols} for aid, cols in selected.items()}
+        projected = []
+        for asset in eligible:
+            cols = selected[asset.id]
+            if not cols:
+                continue
+            names = visible[asset.id]
+            partial = len(cols) != len(asset.columns)
+
+            def can_link(r: Relation) -> bool:
+                return r.column in names and r.target_column in visible.get(r.target_asset, set())
+
+            invalid_keys = {
+                (r.target_asset, r.constraint_id)
+                for r in asset.relations
+                if r.constraint_id and not can_link(r)
+            }
+            relations = tuple(
+                r
+                for r in asset.relations
+                if can_link(r) and (r.target_asset, r.constraint_id) not in invalid_keys
+            )
+            projected.append(
+                replace(
+                    asset,
+                    columns=cols,
+                    relations=relations,
+                    primary_key=asset.primary_key if set(asset.primary_key) <= names else (),
+                    indexes=tuple(i for i in asset.indexes if set(i.columns) <= names),
+                    description="" if partial else asset.description,
+                    name="" if partial else asset.name,
+                    synonyms=() if partial else asset.synonyms,
+                    grain="" if partial else asset.grain,
+                    rules=() if context.allowed_columns is not None else asset.rules,
+                )
+            )
+        return tuple(projected)
 
     @classmethod
     def from_ddl(
@@ -53,7 +103,14 @@ class Catalog:
         if dialect not in ("mysql", "postgres"):
             raise ValueError("不支持该数据源方言")
         assets = []
-        for node in parse(ddl, read=dialect):
+        statements = parse(ddl, read=dialect)
+        comments = []
+        for node in statements:
+            if isinstance(node, exp.Comment):
+                comments.append(node)
+                continue
+            if isinstance(node, exp.Semicolon):
+                continue
             if (
                 not isinstance(node, exp.Create)
                 or node.kind != "TABLE"
@@ -66,10 +123,21 @@ class Catalog:
             columns: list[Column] = []
             primary: list[str] = []
             relations: list[Relation] = []
-            for entry in node.this.expressions:
+            for entry_index, entry in enumerate(node.this.expressions):
                 if isinstance(entry, exp.ColumnDef):
                     columns.append(
-                        Column(entry.name, entry.kind.sql(dialect=dialect) if entry.kind else "")
+                        Column(
+                            entry.name,
+                            entry.kind.sql(dialect=dialect) if entry.kind else "",
+                            next(
+                                (
+                                    str(c.kind.this.this)
+                                    for c in entry.constraints
+                                    if isinstance(c.kind, exp.CommentColumnConstraint)
+                                ),
+                                " ".join(c.strip() for c in (entry.comments or ()) if c.strip()),
+                            ),
+                        )
                     )
                     if any(
                         isinstance(c.kind, exp.PrimaryKeyColumnConstraint)
@@ -88,10 +156,15 @@ class Catalog:
                             target = reference.this.this
                             if isinstance(target, exp.Table):
                                 key = f"{target.db}.{target.name}" if target.db else target.name
+                                if len(constraint.expressions) != len(reference.this.expressions):
+                                    raise ValueError("外键两端列数不一致")
+                                constraint_id = f"ddl-{entry_index}"
                                 relations.extend(
-                                    Relation(key, c.name, tc.name)
+                                    Relation(key, c.name, tc.name, constraint_id=constraint_id)
                                     for c, tc in zip(
-                                        constraint.expressions, reference.this.expressions
+                                        constraint.expressions,
+                                        reference.this.expressions,
+                                        strict=True,
                                     )
                                 )
             key = f"{table.db}.{table.name}" if table.db else table.name
@@ -102,11 +175,55 @@ class Catalog:
                     table.name,
                     tuple(columns),
                     schema=table.db,
+                    description=next(
+                        (
+                            str(p.this.this)
+                            for p in node.args["properties"].expressions
+                            if isinstance(p, exp.SchemaCommentProperty)
+                        ),
+                        "",
+                    )
+                    if node.args.get("properties")
+                    else "",
                     primary_key=tuple(primary),
                     relations=tuple(relations),
                 )
             )
-        return cls((Source(source_id, dialect, version),), tuple(assets))
+        by_id = {asset.id: asset for asset in assets}
+        for comment in comments:
+            target = comment.this
+            expression = comment.args.get("expression")
+            if not isinstance(expression, (exp.Literal, exp.Null)):
+                raise ValueError("不支持非字面量 COMMENT ON")
+            value = "" if isinstance(expression, exp.Null) else str(expression.this)
+            if (
+                comment.args.get("kind") == "TABLE"
+                and isinstance(target, exp.Table)
+                and not target.catalog
+            ):
+                key = f"{target.db}.{target.name}" if target.db else target.name
+                if key not in by_id:
+                    raise ValueError("COMMENT ON 引用了未定义的表")
+                by_id[key] = replace(by_id[key], description=value)
+            elif (
+                comment.args.get("kind") == "COLUMN"
+                and isinstance(target, exp.Column)
+                and not target.catalog
+            ):
+                key = f"{target.db}.{target.table}" if target.db else target.table
+                asset = by_id.get(key)
+                if not asset or not any(c.name == target.name for c in asset.columns):
+                    raise ValueError("COMMENT ON 引用了未定义的字段")
+                by_id[key] = replace(
+                    asset,
+                    columns=tuple(
+                        replace(c, description=value) if c.name == target.name else c
+                        for c in asset.columns
+                    ),
+                )
+            else:
+                raise ValueError("仅支持表和字段的 COMMENT ON")
+        return cls((Source(source_id, dialect, version),), tuple(by_id.values()))
 
 
 def words(text: str) -> set[str]:
@@ -142,6 +259,34 @@ def cosine(a: Sequence[float], b: Sequence[float]) -> float:
     return result
 
 
+class AssetVectorCache:
+    """单引擎有界向量缓存；只缓存已经裁剪的资产，不缓存问题。"""
+
+    def __init__(self, capacity: int = 512) -> None:
+        if capacity < 1:
+            raise ValueError("向量缓存容量必须大于零")
+        self.capacity = capacity
+        self._vectors: OrderedDict[tuple[object, ...], tuple[float, ...]] = OrderedDict()
+        self._embedding: Embedding | None = None
+
+    def bind(self, embedding: Embedding) -> None:
+        if embedding is not self._embedding:
+            self._vectors.clear()
+            self._embedding = embedding
+
+    def get(self, key: tuple[object, ...]) -> tuple[float, ...] | None:
+        value = self._vectors.get(key)
+        if value is not None:
+            self._vectors.move_to_end(key)
+        return value
+
+    def put(self, key: tuple[object, ...], value: Sequence[float]) -> None:
+        self._vectors[key] = tuple(value)
+        self._vectors.move_to_end(key)
+        if len(self._vectors) > self.capacity:
+            self._vectors.popitem(last=False)
+
+
 async def discover(
     catalog: Catalog,
     context: RequestContext,
@@ -149,6 +294,8 @@ async def discover(
     *,
     embedding: Embedding | None = None,
     limit: int = 8,
+    cache: AssetVectorCache | None = None,
+    model_version: str = "",
 ) -> tuple[Asset, ...]:
     eligible = catalog.allowed(context)
     terms = words(question)
@@ -162,15 +309,42 @@ async def discover(
         q = await embedding([question])
         if len(q) != 1:
             raise ValueError("Embedding 返回数量不一致")
-        for i in range(0, len(eligible), 32):
-            batch = eligible[i : i + 32]
-            vectors = await embedding([asset_description(a) for a in batch])
+        if cache is not None:
+            cache.bind(embedding)
+        pending: list[tuple[Asset, tuple[object, ...]]] = []
+
+        def apply_score(asset: Asset, vector: Sequence[float]) -> None:
+            score = cosine(q[0], vector)
+            if score >= 0.30:
+                scores[asset.id] += 2 * score
+
+        for asset in eligible:
+            digest = hashlib.sha256(
+                json.dumps(asdict(asset), ensure_ascii=False, sort_keys=True).encode()
+            ).digest()
+            key: tuple[object, ...] = (
+                id(embedding),
+                model_version,
+                context.user_id,
+                asset.source_id,
+                asset.id,
+                asset.version,
+                digest,
+            )
+            cached = cache.get(key) if cache is not None else None
+            if cached is None:
+                pending.append((asset, key))
+            else:
+                apply_score(asset, cached)
+        for i in range(0, len(pending), 32):
+            batch = pending[i : i + 32]
+            vectors = await embedding([asset_description(a) for a, _ in batch])
             if len(vectors) != len(batch):
                 raise ValueError("Embedding 返回数量不一致")
-            for a, v in zip(batch, vectors):
-                score = cosine(q[0], v)
-                if score >= 0.30:
-                    scores[a.id] += 2 * score
+            for (a, key), v in zip(batch, vectors, strict=True):
+                apply_score(a, v)
+                if cache is not None:
+                    cache.put(key, v)
     ranked = sorted(eligible, key=lambda a: (-scores[a.id], a.id))
     matched = [a for a in ranked if scores[a.id] > 0]
     if not matched:
