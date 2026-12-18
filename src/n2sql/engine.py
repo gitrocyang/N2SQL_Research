@@ -11,9 +11,11 @@ from typing import Literal
 
 from .catalog import Catalog, Embedding, discover, words
 from .context import CONTEXT_FORMATS, ContextFormat, render_context
+from .intent import QueryIntent, normalize_question, parse_intent
 from .models import (
     Asset,
     ExecutionData,
+    Filter,
     Metric,
     ModelResponse,
     QueryExample,
@@ -136,12 +138,46 @@ class N2SQL:
     def _failure(request: QueryRequest, status: Status, error: str) -> QueryPlan:
         return QueryPlan(status, request.context.source_id, error=error)
 
+    def _templates_for(self, request: QueryRequest) -> list[Template]:
+        normalized = normalize_question(request.question)
+        return [
+            template
+            for template in self.templates
+            if template.source_id == request.context.source_id
+            and template.verified
+            and (
+                template.id == request.template_id
+                if request.template_id
+                else normalized != ""
+                and normalized in {normalize_question(q) for q in template.questions}
+            )
+        ]
+
+    @staticmethod
+    def _compatible_template(
+        template: Template, request: QueryRequest, intent: QueryIntent
+    ) -> bool:
+        if not request.question.strip():
+            return True
+        if any(
+            normalize_question(q) == normalize_question(request.question)
+            for q in template.questions
+        ):
+            return True
+        # 显式选择也不能把带有主体、时间或口径的另一个问题套入模板。
+        if any((intent.period, intent.comparison, intent.grain, intent.dimension, intent.metric)):
+            return False
+        return intent.subject == "unspecified" and not template.questions
+
     async def _generate(self, request: QueryRequest, feedback: str = "") -> QueryPlan:
         source = self.metadata.source(request.context.source_id)
         assets = self.metadata.allowed(request.context)
         if not assets:
             return self._failure(request, "denied", "没有当前数据源的授权资产")
         by_id = {a.id: a for a in assets}
+        intent = parse_intent(request.question)
+        if intent.subject == "conflict":
+            return self._failure(request, "clarify", "人员范围冲突，请选择本人、部门或全公司")
         strategy = "dynamic"
         tokens: int | None = None
         if request.structured is not None:
@@ -150,24 +186,42 @@ class N2SQL:
             if selected is None:
                 return self._failure(request, "denied", "指定资产未授权")
             assets = (selected,)
-            sql, params = compile_structured(request.structured, selected, source, self.metrics)
-        else:
-            templates = [
-                t
-                for t in self.templates
-                if t.source_id == source.id
-                and t.verified
-                and (
-                    t.id == request.template_id
-                    if request.template_id
-                    else request.question.strip() in t.questions
+            structured = request.structured
+            if intent.subject in {"self", "department"}:
+                is_self = intent.subject == "self"
+                columns = (
+                    request.context.employee_columns
+                    if is_self
+                    else request.context.department_columns
                 )
-            ]
+                field = columns.get(selected.id)
+                value = request.context.identity.get("employee_id" if is_self else "department_id")
+                if field not in {c.name for c in selected.columns} or value is None:
+                    return self._failure(request, "clarify", "缺少可信的人员范围映射")
+                assert field is not None
+                condition = Filter(field, "=", value)
+                if any(f.field == field and f != condition for f in structured.filters):
+                    return self._failure(request, "clarify", "结构化条件与当前身份冲突")
+                if condition not in structured.filters:
+                    structured = replace(structured, filters=(*structured.filters, condition))
+            sql, params = compile_structured(structured, selected, source, self.metrics)
+        else:
+            templates = self._templates_for(request)
             if len(templates) > 1:
                 return self._failure(request, "clarify", "命中多个模板，请指定模板")
             if templates:
                 strategy = "template"
                 t = templates[0]
+                if not self._compatible_template(t, request, intent):
+                    return self._failure(
+                        request, "clarify", "模板的主体、时间或业务口径与问句不一致"
+                    )
+                if intent.subject in {"self", "department"}:
+                    key = "employee_id" if intent.subject == "self" else "department_id"
+                    if key not in request.context.identity or not any(
+                        p.source == "identity" and (p.key or p.name) == key for p in t.parameters
+                    ):
+                        return self._failure(request, "clarify", "缺少模板所需的可信身份映射")
                 params = bind_template(
                     t, request.context, dict(request.parameters), assets, self.today()
                 )
@@ -176,6 +230,9 @@ class N2SQL:
             elif request.template_id:
                 return self._failure(request, "clarify", "模板不存在或未验证")
             else:
+                if intent.subject in {"self", "department", "employee"}:
+                    # 动态 SQL 无法证明保留人员范围时不向模型委托身份，也不执行。
+                    return self._failure(request, "clarify", "请选用已验证的人员范围模板")
                 if not request.question.strip():
                     return self._failure(request, "clarify", "请提供查询问题")
                 assets = await discover(
@@ -323,12 +380,7 @@ class N2SQL:
         dynamic = (
             request.structured is None
             and not request.template_id
-            and not any(
-                t.source_id == request.context.source_id
-                and t.verified
-                and request.question.strip() in t.questions
-                for t in self.templates
-            )
+            and not self._templates_for(request)
         )
         try:
             async with asyncio.timeout(self.timeout):

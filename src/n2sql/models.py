@@ -59,6 +59,8 @@ class RequestContext:
     allowed_assets: frozenset[str]
     identity: Mapping[str, Scalar] = field(default_factory=dict)
     user_id: str | None = None
+    employee_columns: Mapping[str, str] = field(default_factory=dict)
+    department_columns: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
