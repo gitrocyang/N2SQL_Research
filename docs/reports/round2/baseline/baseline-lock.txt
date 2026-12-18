@@ -1,0 +1,14 @@
+30.41.0
+P0-01 postgres ok SELECT "amount" FROM "sales"."orders" LIMIT 100 {}
+缺少案上授权器，宿主对接未验证
+P0-01 postgres ok SELECT "amount" FROM "sales"."orders" WHERE "amount" >= :p0 LIMIT 100 {'p0': 12}
+缺少案上授权器，宿主对接未验证
+P0-01 mysql ok SELECT `amount` FROM `sales`.`orders` LIMIT 100 {}
+缺少案上授权器，宿主对接未验证
+P0-01 mysql ok SELECT `amount` FROM `sales`.`orders` WHERE `amount` >= :p0 LIMIT 100 {'p0': 12}
+缺少案上授权器，宿主对接未验证
+P0-02 SELECT "id" FROM "orders" LIMIT 2 2 False True
+P0-03 我的销售额 ok template SELECT amount FROM orders WHERE id = :employee_id LIMIT 1000 {'employee_id': 11}
+P0-03 我的销售额？ ok dynamic SELECT SUM(amount) FROM orders LIMIT 1000 {}
+P1-01 '' []
+P1-02 [1, 2, 1, 2]

@@ -1,0 +1,50 @@
+Python 3.12.16
+n2sql 0.1.0
+
+Using CPython 3.12.16 interpreter at: python3
+Creating virtual environment at: .venv
+Resolved 27 packages in 6ms
+   Building n2sql @ file://<隔离目录>/src
+Downloading ruff (10.2MiB)
+Downloading pygments (1.2MiB)
+Downloading mypy (14.1MiB)
+Downloading pydantic-core (2.2MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded ruff
+ Downloaded mypy
+      Built n2sql @ file://<隔离目录>/src
+Prepared 26 packages in 4.37s
+Installed 26 packages in 14ms
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + build==1.6.1
+ + certifi==2026.11.20
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + idna==3.22
+ + iniconfig==2.3.1
+ + librt==0.17.0
+ + mypy==1.20.2
+ + mypy-extensions==1.2.0
+ + n2sql==0.1.0 (from file://<隔离目录>/src)
+ + packaging==26.4
+ + pathspec==1.1.1
+ + pluggy==1.7.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyproject-hooks==1.3.3
+ + pytest==9.2.0
+ + pytest-asyncio==1.5.0
+ + ruff==0.17.8
+ + sqlglot==30.41.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+.............................                                            [100%]
+29 passed in 0.98s
+All checks passed!
+Success: no issues found in 8 source files
+Building wheel...
+Successfully built <隔离目录>/dist/n2sql-0.1.0-py3-none-any.whl
