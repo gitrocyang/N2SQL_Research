@@ -36,7 +36,7 @@ class ReferenceTest(unittest.TestCase):
         if importlib.util.find_spec("n2sql") is None or importlib.util.find_spec("sqlglot") is None:
             self.skipTest("独立核心依赖未安装")
         result = summarize(asyncio.run(run(c)))
-        self.assertEqual(result["correct"], 18)
+        self.assertEqual(result["correct"], 33)
         self.assertEqual(result["calls"], 0)
         db, data = fixture()
         calls = []

@@ -5,13 +5,13 @@
   "split": "holdout",
   "summary": {
     "total": 60,
-    "correct": 18,
-    "accuracy": 0.3,
-    "execution_success_rate": 0.2,
+    "correct": 33,
+    "accuracy": 0.55,
+    "execution_success_rate": 0.45,
     "result_accuracy_on_execution": 1.0,
-    "table_accuracy": 0.45,
-    "latency_mean_ms": 4.62685,
-    "latency_p95_ms": 4.817,
+    "table_accuracy": 0.7,
+    "latency_mean_ms": 5.1932833333333335,
+    "latency_p95_ms": 5.904,
     "by_category": {
       "单表": {
         "total": 3,
@@ -23,19 +23,19 @@
       },
       "多条件": {
         "total": 3,
-        "correct": 0
+        "correct": 3
       },
       "分组聚合": {
         "total": 3,
-        "correct": 0
+        "correct": 3
       },
       "排名": {
         "total": 3,
-        "correct": 0
+        "correct": 3
       },
       "时间": {
         "total": 3,
-        "correct": 0
+        "correct": 3
       },
       "同比环比": {
         "total": 3,
@@ -63,7 +63,7 @@
       },
       "模板复用": {
         "total": 3,
-        "correct": 0
+        "correct": 3
       },
       "多数据源": {
         "total": 3,
@@ -121,7 +121,7 @@
       "tables": [
         "stock"
       ],
-      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = %(p0)s LIMIT 100",
+      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = :p0 LIMIT 100",
       "columns": [
         "quantity"
       ],
@@ -132,7 +132,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 117.415,
+      "duration_ms": 118.121,
       "error": null
     },
     {
@@ -161,7 +161,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 3.32,
+      "duration_ms": 2.392,
       "error": null
     },
     {
@@ -176,19 +176,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE ((\"customer_id\" = :p0 AND \"active\" = :p1) AND \"month\" >= :p2) AND \"month\" <= :p3 LIMIT 100",
+      "columns": [
+        "n"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 3.474,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.868,
       "error": null
     },
     {
@@ -280,19 +288,105 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          21977
+        ],
+        [
+          2,
+          8474
+        ],
+        [
+          3,
+          4324
+        ],
+        [
+          4,
+          48380
+        ],
+        [
+          6,
+          41930
+        ],
+        [
+          7,
+          32711
+        ],
+        [
+          8,
+          3638
+        ],
+        [
+          9,
+          19117
+        ],
+        [
+          11,
+          28099
+        ],
+        [
+          12,
+          11909
+        ],
+        [
+          13,
+          38626
+        ],
+        [
+          14,
+          10947
+        ],
+        [
+          16,
+          37139
+        ],
+        [
+          17,
+          30989
+        ],
+        [
+          18,
+          30113
+        ],
+        [
+          19,
+          11986
+        ],
+        [
+          21,
+          48143
+        ],
+        [
+          22,
+          36785
+        ],
+        [
+          23,
+          17452
+        ],
+        [
+          24,
+          33785
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"month\", SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 GROUP BY \"month\" ORDER BY \"month\" ASC LIMIT 100",
+      "columns": [
+        "month",
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.525,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.59,
       "error": null
     },
     {
@@ -316,19 +410,37 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          76,
+          48380
+        ],
+        [
+          93,
+          48143
+        ],
+        [
+          78,
+          41930
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"id\", \"amount\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 ORDER BY \"amount\" DESC NULLS LAST, \"id\" ASC LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.145,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.978,
       "error": null
     },
     {
@@ -343,19 +455,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          48380
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COALESCE(SUM(\"amount\"), :p0) AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p1 AND \"active\" = :p2) AND \"month\" = :p3 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.191,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.297,
       "error": null
     },
     {
@@ -382,7 +502,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.151,
+      "duration_ms": 2.242,
       "error": null
     },
     {
@@ -409,7 +529,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.346,
+      "duration_ms": 1.994,
       "error": null
     },
     {
@@ -433,7 +553,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "total"
       ],
@@ -444,7 +564,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 4.817,
+      "duration_ms": 3.733,
       "error": null
     },
     {
@@ -472,7 +592,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.201,
+      "duration_ms": 2.024,
       "error": null
     },
     {
@@ -496,7 +616,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "n"
       ],
@@ -507,7 +627,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.787,
+      "duration_ms": 4.692,
       "error": null
     },
     {
@@ -528,7 +648,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 0.384,
+      "duration_ms": 0.555,
       "error": null
     },
     {
@@ -543,19 +663,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          38626
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p0 AND \"active\" = :p1) AND \"month\" = :p2 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 1.951,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.482,
       "error": null
     },
     {
@@ -576,7 +704,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 2.05,
+      "duration_ms": 2.409,
       "error": null
     },
     {
@@ -597,7 +725,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 1.756,
+      "duration_ms": 2.485,
       "error": null
     },
     {
@@ -632,7 +760,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 12.409,
+      "duration_ms": 8.351,
       "error": null
     },
     {
@@ -660,7 +788,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.059,
+      "duration_ms": 2.219,
       "error": null
     },
     {
@@ -687,7 +815,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.964,
+      "duration_ms": 2.339,
       "error": null
     },
     {
@@ -708,7 +836,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 1.818,
+      "duration_ms": 2.435,
       "error": null
     },
     {
@@ -729,7 +857,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 1.723,
+      "duration_ms": 1.813,
       "error": null
     },
     {
@@ -753,7 +881,7 @@
       "tables": [
         "stock"
       ],
-      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = %(p0)s LIMIT 100",
+      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = :p0 LIMIT 100",
       "columns": [
         "quantity"
       ],
@@ -764,7 +892,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.253,
+      "duration_ms": 3.708,
       "error": null
     },
     {
@@ -793,7 +921,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.014,
+      "duration_ms": 2.549,
       "error": null
     },
     {
@@ -808,19 +936,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE ((\"customer_id\" = :p0 AND \"active\" = :p1) AND \"month\" >= :p2) AND \"month\" <= :p3 LIMIT 100",
+      "columns": [
+        "n"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.163,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 5.904,
       "error": null
     },
     {
@@ -912,19 +1048,105 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          33943
+        ],
+        [
+          2,
+          48305
+        ],
+        [
+          3,
+          36263
+        ],
+        [
+          4,
+          39929
+        ],
+        [
+          6,
+          44189
+        ],
+        [
+          7,
+          8262
+        ],
+        [
+          8,
+          17729
+        ],
+        [
+          9,
+          28470
+        ],
+        [
+          11,
+          6999
+        ],
+        [
+          12,
+          4872
+        ],
+        [
+          13,
+          31633
+        ],
+        [
+          14,
+          48202
+        ],
+        [
+          16,
+          37782
+        ],
+        [
+          17,
+          1773
+        ],
+        [
+          18,
+          41980
+        ],
+        [
+          19,
+          18069
+        ],
+        [
+          21,
+          48711
+        ],
+        [
+          22,
+          2556
+        ],
+        [
+          23,
+          12421
+        ],
+        [
+          24,
+          40498
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"month\", SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 GROUP BY \"month\" ORDER BY \"month\" ASC LIMIT 100",
+      "columns": [
+        "month",
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.045,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.131,
       "error": null
     },
     {
@@ -948,19 +1170,37 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          117,
+          48711
+        ],
+        [
+          98,
+          48305
+        ],
+        [
+          110,
+          48202
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"id\", \"amount\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 ORDER BY \"amount\" DESC NULLS LAST, \"id\" ASC LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 1.81,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 3.848,
       "error": null
     },
     {
@@ -975,19 +1215,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          0
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COALESCE(SUM(\"amount\"), :p0) AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p1 AND \"active\" = :p2) AND \"month\" = :p3 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.018,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.181,
       "error": null
     },
     {
@@ -1014,7 +1262,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.735,
+      "duration_ms": 2.162,
       "error": null
     },
     {
@@ -1041,7 +1289,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.247,
+      "duration_ms": 2.01,
       "error": null
     },
     {
@@ -1065,7 +1313,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "total"
       ],
@@ -1076,7 +1324,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 4.093,
+      "duration_ms": 3.993,
       "error": null
     },
     {
@@ -1104,7 +1352,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.675,
+      "duration_ms": 2.153,
       "error": null
     },
     {
@@ -1128,7 +1376,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "n"
       ],
@@ -1139,7 +1387,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.858,
+      "duration_ms": 3.853,
       "error": null
     },
     {
@@ -1160,7 +1408,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 0.438,
+      "duration_ms": 0.374,
       "error": null
     },
     {
@@ -1175,19 +1423,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          31633
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p0 AND \"active\" = :p1) AND \"month\" = :p2 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.955,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.189,
       "error": null
     },
     {
@@ -1208,7 +1464,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 1.951,
+      "duration_ms": 1.838,
       "error": null
     },
     {
@@ -1229,7 +1485,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 1.675,
+      "duration_ms": 14.396,
       "error": null
     },
     {
@@ -1264,7 +1520,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.446,
+      "duration_ms": 4.03,
       "error": null
     },
     {
@@ -1292,7 +1548,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.394,
+      "duration_ms": 2.238,
       "error": null
     },
     {
@@ -1319,7 +1575,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.512,
+      "duration_ms": 2.047,
       "error": null
     },
     {
@@ -1340,7 +1596,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 1.905,
+      "duration_ms": 2.174,
       "error": null
     },
     {
@@ -1361,7 +1617,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 1.924,
+      "duration_ms": 2.169,
       "error": null
     },
     {
@@ -1385,7 +1641,7 @@
       "tables": [
         "stock"
       ],
-      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = %(p0)s LIMIT 100",
+      "sql": "SELECT \"quantity\" FROM \"stock\" WHERE \"product_id\" = :p0 LIMIT 100",
       "columns": [
         "quantity"
       ],
@@ -1396,7 +1652,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.13,
+      "duration_ms": 3.494,
       "error": null
     },
     {
@@ -1425,7 +1681,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.91,
+      "duration_ms": 1.971,
       "error": null
     },
     {
@@ -1440,19 +1696,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          5
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE ((\"customer_id\" = :p0 AND \"active\" = :p1) AND \"month\" >= :p2) AND \"month\" <= :p3 LIMIT 100",
+      "columns": [
+        "n"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 1.926,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.711,
       "error": null
     },
     {
@@ -1544,19 +1808,105 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          1,
+          18454
+        ],
+        [
+          2,
+          15453
+        ],
+        [
+          3,
+          12950
+        ],
+        [
+          4,
+          6332
+        ],
+        [
+          6,
+          31450
+        ],
+        [
+          7,
+          19240
+        ],
+        [
+          8,
+          45363
+        ],
+        [
+          9,
+          33656
+        ],
+        [
+          11,
+          28911
+        ],
+        [
+          12,
+          19946
+        ],
+        [
+          13,
+          33054
+        ],
+        [
+          14,
+          25855
+        ],
+        [
+          16,
+          48413
+        ],
+        [
+          17,
+          33391
+        ],
+        [
+          18,
+          15465
+        ],
+        [
+          19,
+          45726
+        ],
+        [
+          21,
+          20907
+        ],
+        [
+          22,
+          48562
+        ],
+        [
+          23,
+          44568
+        ],
+        [
+          24,
+          12262
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"month\", SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 GROUP BY \"month\" ORDER BY \"month\" ASC LIMIT 100",
+      "columns": [
+        "month",
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 1.904,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.44,
       "error": null
     },
     {
@@ -1580,19 +1930,37 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          142,
+          48562
+        ],
+        [
+          136,
+          48413
+        ],
+        [
+          139,
+          45726
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT \"id\", \"amount\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 ORDER BY \"amount\" DESC NULLS LAST, \"id\" ASC LIMIT 3",
+      "columns": [
+        "id",
+        "amount"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.263,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 3.96,
       "error": null
     },
     {
@@ -1607,19 +1975,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          31450
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT COALESCE(SUM(\"amount\"), :p0) AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p1 AND \"active\" = :p2) AND \"month\" = :p3 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.226,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.652,
       "error": null
     },
     {
@@ -1646,7 +2022,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.859,
+      "duration_ms": 2.181,
       "error": null
     },
     {
@@ -1673,7 +2049,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 13.494,
+      "duration_ms": 1.957,
       "error": null
     },
     {
@@ -1697,7 +2073,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "total"
       ],
@@ -1708,7 +2084,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.602,
+      "duration_ms": 3.883,
       "error": null
     },
     {
@@ -1736,7 +2112,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 2.06,
+      "duration_ms": 2.273,
       "error": null
     },
     {
@@ -1760,7 +2136,7 @@
       "tables": [
         "sale"
       ],
-      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = %(p0)s AND \"active\" = %(p1)s LIMIT 100",
+      "sql": "SELECT COUNT(*) AS \"n\" FROM \"sale\" WHERE \"employee_id\" = :p0 AND \"active\" = :p1 LIMIT 100",
       "columns": [
         "n"
       ],
@@ -1771,7 +2147,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 4.77,
+      "duration_ms": 3.992,
       "error": null
     },
     {
@@ -1792,7 +2168,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 1.233,
+      "duration_ms": 0.389,
       "error": null
     },
     {
@@ -1807,19 +2183,27 @@
       "expected_tables": [
         "sale"
       ],
-      "status": "unsupported",
-      "rows": [],
-      "tables": [],
-      "sql": "",
-      "columns": [],
+      "status": "success",
+      "rows": [
+        [
+          33054
+        ]
+      ],
+      "tables": [
+        "sale"
+      ],
+      "sql": "SELECT SUM(\"amount\") AS \"total\" FROM \"sale\" WHERE (\"employee_id\" = :p0 AND \"active\" = :p1) AND \"month\" = :p2 LIMIT 100",
+      "columns": [
+        "total"
+      ],
       "calls": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost": 0,
       "retries": 0,
-      "correct": false,
-      "table_correct": false,
-      "duration_ms": 2.338,
+      "correct": true,
+      "table_correct": true,
+      "duration_ms": 4.355,
       "error": null
     },
     {
@@ -1840,7 +2224,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 2.136,
+      "duration_ms": 1.947,
       "error": null
     },
     {
@@ -1861,7 +2245,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": true,
-      "duration_ms": 1.865,
+      "duration_ms": 2.052,
       "error": null
     },
     {
@@ -1896,7 +2280,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 3.549,
+      "duration_ms": 3.617,
       "error": null
     },
     {
@@ -1924,7 +2308,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.942,
+      "duration_ms": 2.28,
       "error": null
     },
     {
@@ -1951,7 +2335,7 @@
       "retries": 0,
       "correct": false,
       "table_correct": false,
-      "duration_ms": 1.804,
+      "duration_ms": 2.068,
       "error": null
     },
     {
@@ -1972,7 +2356,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 1.937,
+      "duration_ms": 2.081,
       "error": null
     },
     {
@@ -1993,7 +2377,7 @@
       "retries": 0,
       "correct": true,
       "table_correct": true,
-      "duration_ms": 2.066,
+      "duration_ms": 2.328,
       "error": null
     }
   ]

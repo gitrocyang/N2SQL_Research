@@ -1,0 +1,25 @@
+{
+  "kind": "native_preflight_only",
+  "tested": [
+    {
+      "database": "PostgreSQL",
+      "version": "16.2",
+      "distribution": "pgserver 0.1.4 的原生二进制",
+      "init": "通过",
+      "start": "阻断",
+      "error": "could not create Unix-domain socket: Operation not permitted",
+      "query_checks_executed": 0
+    },
+    {
+      "database": "MySQL Community Server",
+      "version": "8.4.9",
+      "distribution": "官方 Linux x86_64 minimal；隔离使用 Debian libaio1",
+      "init": "通过",
+      "start": "阻断",
+      "error": "Can't start server: UNIX Socket : Operation not permitted",
+      "query_checks_executed": 0
+    }
+  ],
+  "not_attempted": ["MySQL 5.7 原生执行"],
+  "cleanup": "两实例均实际停止；未监听 TCP；启动器清理临时数据目录"
+}

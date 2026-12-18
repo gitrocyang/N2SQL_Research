@@ -226,7 +226,42 @@ async def c(case, db):
     cat = _catalog(db, case)
     source = cat.source("trade")
     # 结构化基线由外部输入预先确定，只覆盖能直接表达的子集。
+    active = (Filter("employee_id", "=", case.user_id), Filter("active", "=", 1))
     plans = {
+        "多条件": StructuredQuery(
+            "sale",
+            measures=(Measure("count", "*", "n"),),
+            filters=(
+                Filter("customer_id", "=", case.user_id),
+                Filter("active", "=", 1),
+                Filter("month", ">=", 13),
+                Filter("month", "<=", 18),
+            ),
+        ),
+        "分组聚合": StructuredQuery(
+            "sale",
+            measures=(Measure("sum", "amount", "total"),),
+            filters=active,
+            group_by=("month",),
+            order_by=(("month", False),),
+        ),
+        "排名": StructuredQuery(
+            "sale",
+            ("id", "amount"),
+            filters=active,
+            order_by=(("amount", True), ("id", False)),
+            limit=3,
+        ),
+        "时间": StructuredQuery(
+            "sale",
+            measures=(Measure("sum", "amount", "total", default_if_empty=0),),
+            filters=(*active, Filter("month", "=", case.user_id)),
+        ),
+        "模板复用": StructuredQuery(
+            "sale",
+            measures=(Measure("sum", "amount", "total"),),
+            filters=(*active, Filter("month", "=", 13)),
+        ),
         "单表": StructuredQuery(
             "stock", ("quantity",), filters=(Filter("product_id", "=", case.user_id),)
         ),
