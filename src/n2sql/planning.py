@@ -77,7 +77,16 @@ def compile_structured(
             arg = exp.Case(
                 ifs=[exp.If(this=predicate, true=exp.Literal.number(1) if m.field == "*" else arg)]
             )
-        return fn(this=arg)
+        result: exp.Expr = fn(this=arg)
+        if m.default_if_empty is not None:
+            if type(m.default_if_empty) not in {int, float} or not math.isfinite(
+                m.default_if_empty
+            ):
+                raise InvalidQuery("空集合缺省值必须是有限数量")
+            name = f"p{len(values)}"
+            values[name] = m.default_if_empty
+            result = exp.Coalesce(this=result, expressions=[exp.Placeholder(this=name)])
+        return result
 
     def output(alias: str, expression: exp.Expr) -> None:
         if not alias or alias in set(keys) | aliases:

@@ -208,3 +208,26 @@ def test_timeout_cancellation_and_unavailable_model():
         raise AssertionError("取消不得转换为普通结果")
 
     asyncio.run(cancel())
+
+
+def test_sum_empty_result_keeps_null_unless_explicitly_defaulted():
+    db, catalog = setup()
+
+    async def allow(plan, _context):
+        return plan
+
+    async def execute(plan, _context):
+        cursor = db.execute(plan.sql, dict(plan.parameters))
+        return ExecutionData(tuple(c[0] for c in cursor.description), tuple(cursor.fetchall()))
+
+    engine = N2SQL(catalog, authorization=allow, executor=execute)
+    ctx = RequestContext("demo", frozenset({"sales"}))
+    for employee, expected in ((9, (None, 0)), (4, (50, 50))):
+        structured = StructuredQuery(
+            "sales",
+            measures=(Measure("sum", "amount", "origin"), Measure("sum", "amount", "filled", 0)),
+            filters=(Filter("employee", "=", employee),),
+        )
+        result = asyncio.run(engine.query(QueryRequest("", ctx, structured)))
+        assert result.status == "ok" and result.rows == (expected,)
+    db.close()

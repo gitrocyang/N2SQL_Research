@@ -73,6 +73,7 @@ class Measure:
     function: str
     field: str
     alias: str
+    default_if_empty: int | float | None = None
 
 
 @dataclass(frozen=True)
