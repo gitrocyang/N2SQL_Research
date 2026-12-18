@@ -1,0 +1,73 @@
+<旧版隔离目录>/src/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_own_question_variants_and_fixed_calendar _________________
+
+    @pytest.mark.asyncio
+    async def test_own_question_variants_and_fixed_calendar():
+        db = sqlite3.connect(":memory:")
+        ddl = "CREATE TABLE sales (id INT, employee_id INT, amount INT, sold_at TEXT)"
+        db.executescript(
+            ddl + "; INSERT INTO sales VALUES(1,11,100,'2025-12-31'),"
+            "(2,12,200,'2025-12-15'),(3,13,50,'2026-01-01');"
+        )
+        cat = Catalog.from_ddl(ddl, "sales-db", "postgres")
+        params = (Parameter("eid", "int", "identity", "employee_id"),)
+        sql = "SELECT SUM(amount) FROM sales WHERE employee_id = :eid"
+        templates = (
+            Template("mine", "sales-db", sql, {"sales": "1"}, params, ("我的销售额",), verified=True),
+            Template(
+                "previous",
+                "sales-db",
+                sql + " AND sold_at >= :start AND sold_at < :end",
+                {"sales": "1"},
+                (
+                    *params,
+                    Parameter("start", "str", "previous_month_start"),
+                    Parameter("end", "str", "month_start"),
+                ),
+                ("我上月的销售额",),
+                verified=True,
+            ),
+        )
+        model_calls = 0
+
+        async def model(_prompt):
+            nonlocal model_calls
+            model_calls += 1
+            return '{"status":"ok","sql":"SELECT SUM(amount) FROM sales"}'
+
+        async def allow(plan, _context):
+            return plan
+
+        async def execute(plan, _context):
+            return ExecutionData(
+                ("total",), tuple(db.execute(plan.sql, dict(plan.parameters)).fetchall())
+            )
+
+        def ctx(eid=None):
+            return RequestContext("sales-db", frozenset({"sales"}), {"employee_id": eid} if eid else {})
+
+        engine = N2SQL(
+            cat,
+            templates=templates,
+            llm=model,
+            today=lambda: date(2026, 1, 5),
+            authorization=allow,
+            executor=execute,
+        )
+        for question in ("我的销售额", "我的销售额？", " 我 的 销售额 ？ ", "查询本人销售额"):
+            answer = await engine.query(QueryRequest(question, ctx(11)))
+>           assert answer.rows == ((100,),) and answer.plan.strategy == "template"
+E           assert (((350,),) == ((100,),)
+E
+E             At index 0 diff: (350,) != (100,)
+E             Use -v to get more diff)
+
+test_round2_identity.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED test_round2_identity.py::test_own_question_variants_and_fixed_calendar
+1 failed in 0.17s

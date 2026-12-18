@@ -8,7 +8,7 @@
 
 ```sh
 uv build --wheel
-python -m pip install dist/n2sql-0.1.0-py3-none-any.whl
+python -m pip install dist/n2sql-0.2.0-py3-none-any.whl
 ```
 
 下面从结构化查询生成 PostgreSQL 候选 SQL，不连接数据库，也不调用模型。
@@ -42,3 +42,5 @@ asyncio.run(main())
 `uv sync` 安装开发依赖，`uv run pytest` 执行测试。运行 `sh scripts/verify_install.sh` 可在仓库外新建临时环境验证 Wheel、无 Vanna 依赖、真实合成 SQLite 执行及拒绝未配置授权的调用。
 
 示例与评测数据均为合成数据。许可证由仓库所有者决定，未经授权不发布至公共软件包索引。
+
+- [第二轮整改报告（含未通过项）](docs/reports/round2/final-report.md)

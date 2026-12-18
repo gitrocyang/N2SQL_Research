@@ -33,14 +33,15 @@ async def execute(plan, context):
     async with pool.connect() as conn:
         async with conn.stream(text(plan.sql), dict(plan.parameters)) as cursor:
             columns = tuple(cursor.keys())
-            rows = await cursor.fetchmany(row_cap + 1)
+            # 回调把已授权 SQL 上限内的探测行交给引擎裁剪。
+            fetch_cap = plan.row_limit.sql_limit if plan.row_limit is not None else row_cap
+            rows = await cursor.fetchmany(fetch_cap)
             return ExecutionData(
-                columns, tuple(tuple(row) for row in rows[:row_cap]),
-                truncated=len(rows) > row_cap,
+                columns, tuple(tuple(row) for row in rows),
             )
 ```
 
-设 `row_cap` 与引擎的 `max_rows` 一致。结果行数恰好达到上限并不等于截断；执行器确认还有更多行时应明确标注。宿主还应限制查询复杂度、执行时间和资源消耗；本示例不替代这些限制。
+设 `row_cap` 为无行预算计划时的宿主回退上限。回调不要自行按展示上限截去探测行；若确知省略了行，使用 `ExecutionData.truncated=True`；若不能确定游标是否读尽，传 `ExecutionData.exhausted=False`，不以少于 SQL 上限推断全量。宿主还应限制查询复杂度、执行时间和资源消耗；本示例不替代这些限制。
 
 ## 第二轮：参数化授权桥接（宿主联调未通过）
 
@@ -49,3 +50,7 @@ async def execute(plan, context):
 `HostAdapter(dialect, policy).authorize(plan, context)` 支持 `generate` 后由宿主显式调用，以及 `query` 的授权回调。输入参数保留业务/可信模板身份的既有绑定，身份来自宿主而非自行推断；适配器将该映射只读交给宿主。宿主对同一授权上下文返回 `HostApproval(tree, policy_parameters)`，只提供新增行权限值。重名、缺参、多余参及丢失原参数引用均拒绝；重复引用无需重复传值。不要把适配器参数检查误当完整的行列权限或语义证明。适配器输出目标方言和绑定映射，驱动适配层再按原生驱动格式绑定，不插值。
 
 运行 `uv run python examples/host_adapter_sqlite.py`；测试 `uv run pytest -q tests/integration/test_host_adapter.py`。合成宿主双入口和 MySQL/PostgreSQL 方言用 SQLite 验证结果，涵盖金额筛选、无参、日期标签模板、引号/百分号、参数冲突、重复引用、缺参、多余参、列权限拒绝与撤权。两种 SQLGlot 环境（锁定 30.41.0、宿主版本 30.27.0）各 10 项通过。未获准使用真实案上授权器副本，未重跑案上原错误，也未执行目标库原生驱动；真实宿主联调仍未通过。
+
+### 外部执行的裁剪及完整性证据
+
+使用 `generate` 交回宿主时，SQL 可能包含一行探测预算，不能直接把原始驱动结果交给用户。执行前核对宿主最终授权、改写后的实际 LIMIT 与偏移，不得以候选计划推断宿主实际执行了探测。如果获得的行数超过 `row_limit.visible`，只交付该数量，记录已截断；如果已读到真实末尾且无分页与其它裁剪，才能记录完整。如果达到最终 SQL 上限、无法读到末尾或宿主二次限行剥夺探测能力，报告未知，不允许参与全量统计。另记录是否满足用户明确前 N 的数量。保留展示上限、最终 SQL 上限、实际返回数及是否收到探测行等证据；不要额外运行未授权的 COUNT 或盲目加一突破宿主限制。

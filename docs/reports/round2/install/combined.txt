@@ -1,0 +1,36 @@
+ff72cb48eacb157495e5a00a6b2eb99955a5d15e
+Building wheel...
+Successfully built <临时目录>/dist/n2sql-0.2.0-py3-none-any.whl
+Using CPython 3.12.16 interpreter at: <Python>
+Creating virtual environment at: <临时目录>/venv
+Using Python 3.12.16 environment at: <临时目录>/venv
+Resolved 13 packages in 16ms
+Prepared 1 package in 6ms
+Installed 13 packages in 2ms
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpx==0.29.0
+ + idna==3.22
+ + n2sql==0.2.0 (from file://<临时目录>/dist/n2sql-0.2.0-py3-none-any.whl)
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + sqlglot==30.41.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+通过：独立 Wheel，无 Vanna，绑定、授权拒绝、身份切换与结果完整性。
+   Building n2sql @ file://<仓库>
+      Built n2sql @ file://<仓库>
+Uninstalled 1 package in 0.90ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 0.88ms
+.................................................................. [ 85%]
+...........                                                              [100%]
+77 passed, 6 subtests passed in 1.14s
+All checks passed!
+Success: no issues found in 11 source files
+仅返回有权限部门的 12、20；业务值和行权限值均由驱动绑定。

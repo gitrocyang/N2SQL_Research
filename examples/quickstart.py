@@ -33,10 +33,10 @@ async def main() -> None:
         async def authorize(plan: QueryPlan, context: RequestContext) -> QueryPlan | None:
             # 整条规则由宿主提供，本例仅允许合成库内的确定性唯一查询形态。
             expected = (
-                "SELECT SUM(`amount`) AS `total` FROM `sales` WHERE `department` = :p0 LIMIT 100"
+                "SELECT SUM(`amount`) AS `total` FROM `sales` WHERE `department` = :p0 LIMIT 101"
             )
             if plan.sql != expected or plan.parameters != {
-                "p0": context.identity.get("department")
+                "p0": context.identity.get("department_id")
             }:
                 return None
             return plan
@@ -45,14 +45,19 @@ async def main() -> None:
             cursor = connection.execute(plan.sql, dict(plan.parameters))
             return ExecutionData(tuple(c[0] for c in cursor.description), tuple(cursor.fetchall()))
 
-        ctx = RequestContext("sample", frozenset({"sales"}), {"department": 10})
+        ctx = RequestContext(
+            "sample",
+            frozenset({"sales"}),
+            {"department_id": 10},
+            department_columns={"sales": "department"},
+        )
         request = QueryRequest(
             "查询我的部门销售额",
             ctx,
             StructuredQuery(
                 "sales",
                 measures=(Measure("sum", "amount", "total"),),
-                filters=(Filter("department", "=", ctx.identity["department"]),),
+                filters=(Filter("department", "=", ctx.identity["department_id"]),),
             ),
         )
         result = await N2SQL(catalog, authorization=authorize, executor=execute).query(request)

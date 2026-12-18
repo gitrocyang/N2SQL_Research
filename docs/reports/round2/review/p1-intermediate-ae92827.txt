@@ -1,0 +1,28 @@
+<旧版隔离目录>/src/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+__________________ test_same_engine_encodes_assets_only_once ___________________
+
+    @pytest.mark.asyncio
+    async def test_same_engine_encodes_assets_only_once():
+        catalog, request = sample()
+        batches = []
+        async def embed(texts):
+            batches.append(len(texts))
+            return [[1.0, 0.0] for _ in texts]
+        engine = N2SQL(catalog, embedding=embed)
+        await engine.discover(request)
+        await engine.discover(request)
+>       assert sorted(batches) == [1, 1, 2]
+E       assert [1, 1, 2, 2] == [1, 1, 2]
+E
+E         Left contains one more item: 2
+E         Use -v to get more diff
+
+p1_regression.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED p1_regression.py::test_same_engine_encodes_assets_only_once - assert [...
+1 failed, 1 passed in 0.21s

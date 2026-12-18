@@ -1,0 +1,37 @@
+<旧版隔离目录>/src/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_chinese_question_resolves_confirmed_metric_without_model _________
+
+    @pytest.mark.asyncio
+    async def test_chinese_question_resolves_confirmed_metric_without_model():
+        ddl = "CREATE TABLE orders(id INT, amount INT)"
+        catalog = Catalog.from_ddl(ddl, "s", "postgres")
+        metric = Metric("销售额", "orders", Measure(function="sum", field="amount", alias="total"))
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript(ddl + "; INSERT INTO orders VALUES(1,100),(2,200);")
+
+            async def allow(plan, _):
+                return plan
+
+            async def execute(plan, _):
+                cursor = db.execute(plan.sql, dict(plan.parameters))
+                return ExecutionData(("total",), tuple(cursor.fetchall()))
+
+            engine = N2SQL(catalog, metrics=(metric,), authorization=allow, executor=execute)
+            context = RequestContext("s", frozenset({"orders"}))
+            result = await engine.query(QueryRequest("查询销售额", context))
+>           assert result.status == "ok", (result.status, result.error)
+E           AssertionError: ('unsupported', '动态查询未配置模型')
+E           assert 'unsupported' == 'ok'
+E
+E             - ok
+E             + unsupported
+
+p1_metric_regression.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED p1_metric_regression.py::test_chinese_question_resolves_confirmed_metric_without_model
+1 failed in 0.23s

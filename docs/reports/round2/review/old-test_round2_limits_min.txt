@@ -1,0 +1,29 @@
+<旧版隔离目录>/src/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_three_input_rows_two_output_must_not_claim_complete ___________
+
+    @pytest.mark.asyncio
+    async def test_three_input_rows_two_output_must_not_claim_complete():
+        db = sqlite3.connect(":memory:")
+        db.executescript("CREATE TABLE orders(id INT); INSERT INTO orders VALUES(1),(2),(3);")
+        cat = Catalog.from_ddl("CREATE TABLE orders(id INT)", "s", "postgres")
+        async def allow(plan, _): return plan
+        async def execute(plan, _): return ExecutionData(("id",),tuple(db.execute(plan.sql, dict(plan.parameters)).fetchall()))
+        engine=N2SQL(cat, authorization=allow, executor=execute, max_rows=2)
+        result=await engine.query(QueryRequest("全部订单", RequestContext("s",frozenset({"orders"})),structured=StructuredQuery("orders",fields=("id",))))
+>       assert result.status=="ok" and len(result.rows)==2 and result.truncated and not result.complete
+E       assert ('ok' == 'ok'
+E
+E           ok and 2 == 2 and False)
+E        +  where 2 = len(((1,), (2,)))
+E        +    where ((1,), (2,)) = QueryResult(status='ok', plan=QueryPlan(status='ok', source_id='s', sql='SELECT "id" FROM "orders" LIMIT 2', asset_ids...strategy='structured'), columns=('id',), types=(), truncated=False, elapsed_ms=2.4331419999725767, retries=0, error='').rows
+E        +  and   False = QueryResult(status='ok', plan=QueryPlan(status='ok', source_id='s', sql='SELECT "id" FROM "orders" LIMIT 2', asset_ids...strategy='structured'), columns=('id',), types=(), truncated=False, elapsed_ms=2.4331419999725767, retries=0, error='').truncated
+
+test_round2_limits_min.py:13: AssertionError
+=========================== short test summary info ============================
+FAILED test_round2_limits_min.py::test_three_input_rows_two_output_must_not_claim_complete
+1 failed in 0.15s

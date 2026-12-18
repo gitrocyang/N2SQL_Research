@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "n2sql"
-version = "0.1.0"
+version = "0.2.0"
 description = "企业级自然语言数据查询引擎"
 readme = "README.md"
 requires-python = ">=3.12"
